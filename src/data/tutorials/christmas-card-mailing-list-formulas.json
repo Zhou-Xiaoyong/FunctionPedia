@@ -1,0 +1,303 @@
+{
+  "slug": "christmas-card-mailing-list-formulas",
+  "title": "Christmas Card Mailing List: 42 Rows, 38 Cards, 36 Envelopes",
+  "description": "A Christmas card mailing list in Excel and Google Sheets: 42 rows come down to 38 households, two blanks stall the merge, and TEXT holds a ZIP at five digits.",
+  "category": "Use Cases & Templates",
+  "functions": [
+    "COUNTIF",
+    "TRIM",
+    "IF",
+    "OR",
+    "TEXT",
+    "UPPER",
+    "SUMPRODUCT",
+    "SUM",
+    "COUNTA",
+    "XLOOKUP",
+    "IFERROR"
+  ],
+  "intro": "Last year's list had 38 households. Four names got pasted in below it from a phone export, and all four were already there, so the sheet reads 42 rows and 38 envelopes. Two of the 38 are missing a street or a ZIP, which leaves 36 you can actually address tonight. The rest of this page is the five formulas that tell you which is which before the cards go in the mail.",
+  "tags": [
+    "Christmas",
+    "Mailing List",
+    "Mail Merge",
+    "Address Formatting",
+    "ZIP Codes"
+  ],
+  "estimatedTime": "14 min read",
+  "prerequisites": [
+    "Excel 2016 or later, or Google Sheets. Two of the ten functions below, XLOOKUP and IFERROR, need Excel 2021 or Microsoft 365, and the sheet works without that step",
+    "Both source lists pasted as values into one sheet, in one column order. Pasting a formatted table carries its own number formats, which is how ZIP codes lose a digit before you ever see them",
+    "Twenty minutes at the kitchen table with last year's list, because the two incomplete rows on this page are the kind you can only spot against a real address"
+  ],
+  "sections": [
+    {
+      "title": "Four Households Appear Twice, and Remove Duplicates Cannot See Them",
+      "content": "The 42 rows are last year's 38 plus four names you were sure were missing. All four were on the list already, and two of the four were typed the other way around: Kennedy, Pat in row 24 and Pat Kennedy in row 25. Same street, same ZIP, same family, two envelopes.\n\nData > Remove Duplicates in Excel compares cell values, so those two rows look like two people to it and it deletes nothing. Google Sheets has the same tool under Data > Data cleanup > Remove duplicates, with the same blind spot. Neither app deduplicates on anything you compute, which means the comparison has to happen in a column you build.\n\nThe first attempt is the one everybody writes: COUNTIF($H$9:$H$50,$H9)>1. It finds all four pairs and stamps both copies in each pair, so you are told that eight rows are duplicates and given no way to choose. A growing range fixes it. COUNTIF($H$9:$H9,$H9) counts only the rows above the current one, so the first copy of an address reads 1 and the second reads 2. The first survives. The second gets stamped, and the stamp survives a sort because the formula re-evaluates in whatever row order you leave behind. Sort the sheet and one copy of each pair is still flagged, though which row wears the stamp can change. The count does not.",
+      "steps": [
+        {
+          "name": "H9, the key",
+          "text": "Builds 123 Oak St|Apt 4B|62704 as one string. TRIM is on both text fields because a phone export pads names and streets with trailing spaces, and a trailing space is enough to hide a duplicate from COUNTIF, which strips nothing.",
+          "formula": "=TRIM($B9)&\"|\"&TRIM($C9)&\"|\"&$F9"
+        },
+        {
+          "name": "K9, the status",
+          "text": "Four states collapse to three here. The duplicate test runs first and the incomplete test only sees rows that survived it, so a duplicated address is never counted twice in both buckets.",
+          "formula": "=IF(COUNTIF($H$9:$H9,$H9)>1,\"Duplicate\",IF(OR($B9=\"\",$D9=\"\",$F9=\"\"),\"Incomplete\",\"Ready\"))"
+        },
+        {
+          "name": "N4, the duplicate count",
+          "text": "4. Fill the status column down to row 50 first, or this returns 0 and looks reassuring.",
+          "formula": "=COUNTIF($K$9:$K$50,\"Duplicate\")"
+        }
+      ],
+      "example": {
+        "formula": "=IF(COUNTIF($H$9:$H25,$H25)>1,\"Duplicate\",\"Ready\")",
+        "result": "Duplicate",
+        "explanation": "Row 25 is the second copy of 219 Brookside Dr, so the growing range holds exactly one earlier match and the test reads 2. The identical formula one row up, on Kennedy, Pat, reads 1 and returns Ready. The pipe in the key is not decoration: COUNTIF reads * and ? in a criteria string as wildcards, and a key joined on a space can also collide with an address that contains two spaces."
+      },
+      "tips": [
+        "COUNTIF matches text case-insensitively, so MILLER|Apt 4B|62704 and Miller|Apt 4B|62704 are the same row. That is the behavior you want for a name-and-address key, and it is why the key does not need UPPER around the household column.",
+        "An abbreviation is a duplicate the formula will never find. 219 Brookside Dr and 219 Brookside Drive are two different keys, and the only reliable fix is to standardize the street column before the key is built, not to widen the formula."
+      ]
+    },
+    {
+      "title": "The Layout: Twelve Columns, Seven Typed, Five Computed",
+      "content": "Parameters sit in B3:B7 and the seven totals in N3:N9, both outside the data rectangle so a sort of A8:L50 cannot shuffle them. The header is row 8 and the 42 data rows run from 9 to 50, which means a household added at the bottom lands at 51 and every range on this page has to be extended to meet it. Columns A through G are typed and H through L are formulas, and that is the split that matters: the only cells you touch after the list is built are the street, apartment, city, state and ZIP of a new household.\n\nThe key has to carry the apartment number. A street-only key reports 12 Maple Ridge Rd three times, at rows 11, 12 and 13, because Ellen Cho in 1A, Marcus Webb in 2C and the Ferraros in 5B all live at that address. Three families, three envelopes, and a key that would have you delete two of them. The apartment number does the separating, and it belongs in its own column for a second reason: Word's mail merge reads fields, so a street cell holding 12 Maple Ridge Rd Apt 2C puts the unit on the wrong line of the envelope.",
+      "steps": [
+        {
+          "name": "B3 and B4, the two postage rates",
+          "text": "0.78 for a domestic stamp and the Global rate you paid for B4. Typed once, referenced everywhere, so a rate change is one edit rather than a hunt through the formulas."
+        },
+        {
+          "name": "B5 and B6, the mail-by date",
+          "text": "12/24/2026 in B5 and a 7-day lead time in B6. The lead time is your buffer, not a carrier promise, and section 5 computes 12/17/2026 from the two cells."
+        },
+        {
+          "name": "A9:A50, the household line",
+          "text": "Dan & Ruth Miller, The Ferraros, Mr. & Mrs. Ahn. This is envelope line one exactly as it should print, ampersand and all, because a merge field cannot add the second name for you."
+        },
+        {
+          "name": "B9:G50, the address fields",
+          "text": "Street, apartment, city, state, ZIP, country. Seven typed columns with one rule: the country cell reads US on 39 rows and Canada, United Kingdom or Australia on the other three. Leave it blank on domestic rows and the country line test in column J starts printing empty commas."
+        },
+        {
+          "name": "H9, the key",
+          "text": "Street, apartment and ZIP, joined with a pipe. Sixteen characters of formula that decide whether the whole page works.",
+          "formula": "=TRIM($B9)&\"|\"&TRIM($C9)&\"|\"&$F9"
+        },
+        {
+          "name": "I9, envelope line two",
+          "text": "123 Oak St Apt 4B. The IF is there for the 22 households with no unit number, which would otherwise end in a trailing space that survives into the merge.",
+          "formula": "=TRIM($B9)&IF($C9=\"\",\"\",\" \"&TRIM($C9))"
+        },
+        {
+          "name": "J9, envelope line three",
+          "text": "Springfield, IL 62704 on domestic rows, Montreal, QC H2Y 1Z5, CANADA on the three international ones. The outer TRIM is not optional: the London row has no state, and without it the city line reads London,  SW1A 2AA with two spaces.",
+          "formula": "=TRIM($D9&\", \"&$E9&\" \"&IF($G9=\"US\",TEXT($F9,\"00000\"),$F9)&IF($G9=\"US\",\"\",\", \"&UPPER($G9)))"
+        },
+        {
+          "name": "K9 and L9, the verdict and the card",
+          "text": "The status formula from section 1, and a 1 or a 0 per row. Column L is the only column the totals read, which keeps every count in this sheet anchored to the same definition of a card.",
+          "formula": "=IF($K9=\"Duplicate\",0,1)"
+        }
+      ],
+      "example": {
+        "formula": "=COUNTIF($B$9:$B$50,$B12)",
+        "result": "3",
+        "explanation": "Three rows share the street 12 Maple Ridge Rd. A key built from street and ZIP alone would mark two of them as duplicates and hand you a list that quietly drops two families from the card list. Add the apartment column to the key and the same test returns 1 on each of the three rows, because 61604|Apt 1A and 61604|Apt 2C and 61604|Apt 5B are three different strings."
+      },
+      "tips": [
+        "Keep the apartment number out of the street cell even when the source list has it jammed in there. Text to Columns with a space delimiter will not split Apt 2C cleanly, but Find and Replace on the two-character suffix will, and it is the only way to get a key that behaves.",
+        "Ctrl+T turns A8:L50 into a Table in Excel, and the formulas then read Table1[[#This Row],[Street]] and grow with the sheet. Google Sheets has no Tables, so rows added below 50 sit outside every range on this page until you extend them by hand. Extend the ranges, not the formulas."
+      ]
+    },
+    {
+      "title": "The City Line That Loses a Leading Zero",
+      "content": "Bill Sanderson lives in Boston. His ZIP is 02134 and the cell holds 2134, because a General cell reads 02134 as a number and numbers do not keep leading zeros. On the envelope that becomes Boston, MA 2134, which is not a ZIP code at all. Kevin and Tara Boyle in Portland have the same problem with 04101, which lands in the sheet as 4101.\n\nFormatting the column as Zip Code, or as a custom format of 00000, makes the cell display 02134 and changes nothing underneath. The stored value is still 2134, and the ampersand operator reads the stored value, so the merge line still prints four digits. The same split bites COUNTIF: a lookup for 02134 typed as text will not find a numeric 2134, and you get #N/A on a row that looks correct on screen.\n\nTEXT(F9,\"00000\") is the fix that survives both, because it produces five characters rather than five displayed characters. The IF around it exists for the three international rows, whose postal codes are text already: H2Y 1Z5 and SW1A 2AA have letters in them and a numeric format code has nothing to say about them. Branching on the country column is clearer than relying on TEXT to pass text through unchanged, and it is one less thing to explain to whoever inherits the file.",
+      "steps": [
+        {
+          "name": "J20, the naive city line",
+          "text": "Returns Boston, MA 2134. Plain concatenation, correct for 39 rows and wrong for the two that arrived as numbers.",
+          "formula": "=TRIM($D20&\", \"&$E20&\" \"&$F20)"
+        },
+        {
+          "name": "J20, with TEXT",
+          "text": "Returns Boston, MA 02134. Five digits forced at the string level, so the merge and every lookup downstream see the same value the post office does.",
+          "formula": "=TRIM($D20&\", \"&$E20&\" \"&TEXT($F20,\"00000\"))"
+        },
+        {
+          "name": "The country line",
+          "text": "US rows get nothing extra. The Melbourne row appends , AUSTRALIA, in caps because that is how the last line of an international address is read at a sorting center.",
+          "formula": "=IF($G44=\"US\",\"\",\", \"&UPPER($G44))"
+        },
+        {
+          "name": "F9:F50, the format, set before pasting",
+          "text": "Format as Text or as custom 00000 before the values go in, not after. A value that already lost its zero stays lost through any format change, which is why this is a step about the paste rather than a step about the formula."
+        }
+      ],
+      "example": {
+        "formula": "=TRIM($D20&\", \"&$E20&\" \"&TEXT($F20,\"00000\"))",
+        "result": "Boston, MA 02134",
+        "explanation": "The cell in F20 holds 2134. Without TEXT the same formula returns Boston, MA 2134, and no amount of cell formatting changes that, because the ampersand never looks at the format. With TEXT the string is built from five digits, so it prints five digits on the envelope, in the mail merge preview and in any VLOOKUP that keys on ZIP."
+      },
+      "tips": [
+        "Google Sheets drops the leading zero on entry exactly like Excel, and a custom number format is display-only in both apps. The reliable sequence in either one is Format > Number > Plain text, then paste, then check one ZIP from Massachusetts or Maine before you trust the column.",
+        "A ZIP+4 pasted as text keeps its hyphen and is fine in the merge. The same value pasted into a General column is where the trouble starts, since the cell decides what the hyphen means, and a five-digit ZIP plus four digits looks like arithmetic to it. Paste as text and the question never comes up."
+      ]
+    },
+    {
+      "title": "Two Rows That Cannot Be Mailed, and 22 That Look Worse Than They Are",
+      "content": "Row 23 is The Nakamuras with an apartment, a city and a ZIP and no street. Row 41 is The Okafors with a street and no ZIP. Both rows merge into an envelope with a gap in it, and the merge does not complain, which is the part that costs you a stamp.\n\nThe obvious test is a field count: COUNTA($B9:$F9) on a complete row should read 5. It reads 4 on 22 rows that are perfectly good, because 22 households have no apartment number, and it reads 4 on row 23 as well. Counting filled fields cannot tell a legitimately empty apartment from a missing street, and a filter on that column sends you chasing two dozen false alarms.\n\nThe test has to name the fields that are required. Street, city and ZIP are required on every row. State is not, because the London row has none and should not. The apartment is not, for the obvious reason. That leaves one OR with three conditions, and it returns exactly two rows.\n\nIf the state column is filled by lookup rather than typed, the blank ZIP fails differently. A blank lookup value finds nothing, so XLOOKUP returns #N/A and the city line becomes Toronto, #N/A on a house in Illinois. IFERROR turns that into a word you can filter on, which is worth the extra function call on any sheet that gets mailed.",
+      "steps": [
+        {
+          "name": "K23, the required-field test",
+          "text": "Incomplete. Three conditions, no field count, and the only rows it flags are the two that cannot be addressed.",
+          "formula": "=IF(OR($B23=\"\",$D23=\"\",$F23=\"\"),\"Incomplete\",\"Ready\")"
+        },
+        {
+          "name": "N5, how many need attention",
+          "text": "2. Read this before the card total in section 5, because the two lists disagree by design.",
+          "formula": "=COUNTIF($K$9:$K$50,\"Incomplete\")"
+        },
+        {
+          "name": "The field count, for comparison",
+          "text": "4 on The Nakamuras and 4 on every household with no apartment. Twenty-four rows flagged against two real problems, which is the whole argument against counting fields.",
+          "formula": "=COUNTA($B23:$F23)"
+        },
+        {
+          "name": "Whitespace-only streets",
+          "text": "Returns the count of streets that hold nothing but spaces. A space-only cell is not empty, so the OR test above walks right past it, and this is the only test that catches it.",
+          "formula": "=SUMPRODUCT(--(TRIM($B$9:$B$50)=\"\"))"
+        },
+        {
+          "name": "Pulling state from a ZIP table",
+          "text": "On row 41 this returns CHECK ZIP instead of #N/A, because a blank ZIP finds no match in the table. On the 37 good rows it returns the state.",
+          "formula": "=IFERROR(XLOOKUP($F41,Ziptable[ZIP],Ziptable[State]),\"CHECK ZIP\")"
+        }
+      ],
+      "example": {
+        "formula": "=IF(OR($B23=\"\",$D23=\"\",$F23=\"\"),\"Incomplete\",\"Ready\")",
+        "result": "Incomplete",
+        "explanation": "The street cell is empty, so the first condition is TRUE and OR short-circuits. Row 11, Ellen Cho, has an apartment but no state, and the same formula returns Ready, which is the point of leaving state out of the test. Swap in COUNTA and both rows read 4, and the difference between the two is invisible."
+      },
+      "tips": [
+        "A cell holding one space is not blank. =B23=\"\" is TRUE for an empty cell and FALSE for a space, and a phone export is full of them. Run the SUMPRODUCT check once after every paste and clean the hits with Find and Replace before the key column is built.",
+        "Fix the two incomplete rows rather than deleting them. Deleted rows renumber everything below and take the totals with them, and The Nakamuras are still getting a card this year once you find their street."
+      ]
+    },
+    {
+      "title": "Buy 40 Cards and 35 Stamps, Then Work Backward From December 24",
+      "content": "Column L totals 38, which is the number of envelopes the list produces. Column K totals 36 Ready, which is the number you can address tonight. The gap is the two blanks in section 4, and it stays open until you fill them.\n\nPostage is not the same number. Thirty-five households are domestic and three are not, so the stamp count is 35 and the domestic total at the 0.78 in B3 is 27.30. One booklet of 20 leaves you 15 stamps short, which is a second trip in the week before Christmas. Two booklets give you 40 and five to spare.\n\nCards are the opposite problem. Thirty-eight envelopes need thirty-eight cards, and cards come in boxes of 20 or 50 that are not the same price per card. Two 20-count boxes give you 40 and two spares for the envelope you will ruin with a bad address. A 50-count box is cheaper per card and leaves twelve, and those twelve are still in the closet next December, which makes the cheaper box the more expensive one unless you send more than forty.\n\nThe mail-by date is the last cell and the easiest to get wrong. Put 12/24/2026 in B5 and a lead time in B6, and the sheet subtracts. The lead time is your own buffer. The carriers publish their own deadlines every year and move them, so a hard-coded cutoff in a formula is a number that is right once.",
+      "steps": [
+        {
+          "name": "N3, the card total",
+          "text": "38. Duplicates contribute nothing, incomplete rows contribute one each, so this column means cards rather than rows.",
+          "formula": "=SUM($L$9:$L$50)"
+        },
+        {
+          "name": "N6, the mail-ready count",
+          "text": "36. The honest answer to what you can finish tonight.",
+          "formula": "=COUNTIF($K$9:$K$50,\"Ready\")"
+        },
+        {
+          "name": "N7, domestic envelopes",
+          "text": "35. SUMPRODUCT multiplies the two tests element by element, so a duplicate US row contributes 0 and no envelope is counted twice.",
+          "formula": "=SUMPRODUCT(($G$9:$G$50=\"US\")*($L$9:$L$50))"
+        },
+        {
+          "name": "N8, domestic postage",
+          "text": "27.30. Change the stamp price in B3 and this follows, which is the whole reason the rate is a cell and not a constant.",
+          "formula": "=SUMPRODUCT(($G$9:$G$50=\"US\")*($L$9:$L$50))*$B$3"
+        },
+        {
+          "name": "N9, the three that need Global stamps",
+          "text": "3. Canada, the United Kingdom and Australia. A Forever stamp does not cover any of them, so this is a separate purchase at the rate in B4.",
+          "formula": "=SUMPRODUCT(($G$9:$G$50<>\"US\")*($G$9:$G$50<>\"\")*($L$9:$L$50))"
+        },
+        {
+          "name": "B7, the date the cards must be in the mailbox",
+          "text": "12/17/2026, from December 24 minus the seven days in B6. Format B5, B6 and B7 as dates before typing, or B7 returns a serial number and looks like 46373.",
+          "formula": "=$B$5-$B$6"
+        }
+      ],
+      "example": {
+        "formula": "=SUMPRODUCT(($G$9:$G$50=\"US\")*($L$9:$L$50))*$B$3",
+        "result": "27.30",
+        "explanation": "Thirty-five domestic envelopes times 0.78. The first array is 1 on a US row and 0 everywhere else, the second is 1 on a row that produces an envelope, and SUMPRODUCT multiplies the pairs and adds them. The four duplicate rows return 0 through the second array alone, which is why the number is 35 and not 39."
+      },
+      "tips": [
+        "SUMPRODUCT fails loudly where SUM skips quietly. Put a text value in the ZIP column and the postage cell returns #VALUE!, which is the outcome you want on a sheet whose job is a count. A quietly short total is the one that mails you eleven cards short.",
+        "Set the mail-by date in your calendar from B7, not from memory. Column K is only as fresh as the last time the file was open, and nobody opens a Christmas card list on a Tuesday in the middle of December."
+      ]
+    }
+  ],
+  "functionsUsed": [
+    {
+      "name": "COUNTIF",
+      "slug": "countif",
+      "description": "COUNTIF counts the number of cells in a range that meet a specified condition. Used with a growing range it isolates the second copy of a duplicate instead of flagging both."
+    },
+    {
+      "name": "TRIM",
+      "slug": "trim",
+      "description": "TRIM removes extra spaces from text, leaving only single spaces between words."
+    },
+    {
+      "name": "IF",
+      "slug": "if",
+      "description": "IF performs a logical test and returns one value if true and another if false."
+    },
+    {
+      "name": "OR",
+      "slug": "or",
+      "description": "OR returns TRUE if any argument is TRUE, and FALSE if all arguments are FALSE."
+    },
+    {
+      "name": "TEXT",
+      "slug": "text",
+      "description": "TEXT converts a number or date into text using a user-supplied format code, so the displayed value can be concatenated or presented in a custom format."
+    },
+    {
+      "name": "UPPER",
+      "slug": "upper",
+      "description": "UPPER converts all letters in a text string to uppercase, leaving numbers, symbols, and spaces unchanged."
+    },
+    {
+      "name": "SUMPRODUCT",
+      "slug": "sumproduct",
+      "description": "SUMPRODUCT multiplies corresponding components of one or more arrays and returns the sum of those products. It is also widely used for conditional sums and counts without array-entry."
+    },
+    {
+      "name": "SUM",
+      "slug": "sum",
+      "description": "SUM adds all the numbers in a range of cells and returns the total."
+    },
+    {
+      "name": "COUNTA",
+      "slug": "counta",
+      "description": "COUNTA counts the number of non-empty cells within a specified range, regardless of the cell content."
+    },
+    {
+      "name": "XLOOKUP",
+      "slug": "xlookup",
+      "description": "Modern lookup that searches any column and returns any column, with built-in error handling."
+    },
+    {
+      "name": "IFERROR",
+      "slug": "iferror",
+      "description": "IFERROR returns a value you specify when a formula evaluates to an error, and the formula result otherwise."
+    }
+  ],
+  "summary": "Five formulas turn 42 pasted rows into a mailing list you can trust. A key of street, apartment and ZIP plus a growing COUNTIF range cuts the list to 38 households and keeps the first copy of each pair, which Remove Duplicates cannot do because it compares cells rather than keys. TEXT holds the five-digit ZIP that a General cell quietly turned into 2134. An OR test on the three required fields finds the two rows that cannot be mailed, where a field count would have flagged 24. The totals then split three ways on purpose: 38 cards, 35 domestic stamps at 27.30, 36 envelopes ready tonight. The trade-off is the key column. It only works if the source addresses are consistent, and an abbreviation like Brookside Dr against Brookside Drive is a duplicate the whole page will miss.",
+  "nextSteps": [
+    "Build column H and run the duplicate count before anything else. Every total below it inherits that number, and 4 duplicates on a list this size is about 10 percent of the postage",
+    "Set the ZIP column to Text before pasting next year's list, then spot-check Boston and Portland. Two rows is all it takes to print a wrong address on a card that is already sealed",
+    "Fill the two incomplete rows, then put B7 in your calendar with a reminder. Nothing in the file will remind you, and the mail-by date only helps if it leaves the sheet"
+  ],
+  "relatedTutorials": [
+    "holiday-gift-budget-tracker",
+    "holiday-gift-card-balance-tracker",
+    "black-friday-delivery-cutoff"
+  ]
+}
