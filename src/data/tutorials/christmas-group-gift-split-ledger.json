@@ -1,0 +1,241 @@
+{
+  "slug": "christmas-group-gift-split-ledger",
+  "title": "Christmas Group Gift Split: 6 People, 3 Gifts, 13 Checkboxes",
+  "description": "A Christmas group gift split that ends at zero: checkboxes for uneven participation, a Type column that catches $35 counted twice, and five typed transfers.",
+  "category": "Use Cases & Templates",
+  "functions": ["SUMPRODUCT", "SUMIFS", "SUM", "ROUND", "IF", "TEXT"],
+  "intro": "Three gifts, six coworkers, $504.90, and a group chat with eleven messages and no total anyone trusts. Two of the six skipped one gift, one joined all three, and two people have already sent money back to whoever fronted the cost. The sheet that settles it is a grid of 1s and 0s with four formulas beside it, and it ends with six balances that add to zero.",
+  "tags": ["Christmas", "Group Gift", "Split the Cost", "SUMPRODUCT", "SUMIFS"],
+  "estimatedTime": "14 min read",
+  "prerequisites": [
+    "Excel 2010 or later, or Google Sheets. SUMIFS arrived in Excel 2007, and every formula on this page works unchanged in both apps",
+    "The three receipt totals and a note of who fronted each one. The sheet cannot tell you what a gift cost",
+    "One decision made before you type anything: whether a partial repayment reduces what someone owes or counts as money that moved. This page treats it as a transfer, which keeps the Owed column tied to the gift totals"
+  ],
+  "sections": [
+    {
+      "title": "Six People, Three Gifts, and 13 Checkboxes",
+      "content": "Dana fronted the retirement gift, Priya picked up the front desk hamper, and Marcus paid cash for the cookie tins. Three gifts, $504.90, six coworkers, and a Venmo thread that has been running since December 3. The sheet that ends it is one grid: gifts across columns B, C and D, people down rows 10 through 15, and a 1 in a cell when that person is in on that gift. Thirteen of the eighteen boxes hold a 1, because Marcus and Jonah skipped the hamper and Elena joined all three.\n\nRow 4 holds what each gift cost, row 5 its headcount, row 6 the share per person. Headcount is a SUM of the column above it and never a typed 6, because the first person to drop out of the hamper should cost you one edit rather than six. Everything after this reads that grid, so get the columns lined up before anything else.",
+      "steps": [
+        {
+          "name": "B3:D3, the three gifts",
+          "text": "Carol's retirement, the front desk hamper, the cookie tins for the two contractors. Short labels, because these cells become the headings you look at all evening."
+        },
+        {
+          "name": "B4:D4, what each gift cost",
+          "text": "300.00, 128.40 and 76.50. Format the cells as Currency before typing. A General cell holding 300 is three hundred units of nothing, and the share row inherits that on the next recalculation."
+        },
+        {
+          "name": "B10:D15, the checkboxes",
+          "text": "1 if that person is in, 0 if not. Six rows by three columns, thirteen 1s. This is the only place participation is recorded, and no formula later on asks you to retype it."
+        },
+        {
+          "name": "B5, the first headcount",
+          "text": "6. A formula rather than a constant, so a late yes moves the count instead of leaving it behind.",
+          "formula": "=SUM(B10:B15)"
+        },
+        {
+          "name": "B6, the share per person",
+          "text": "50.00 formatted as Currency. Fill right across C6 and D6 for 32.10 and 25.50.",
+          "formula": "=B4/B5"
+        }
+      ],
+      "example": {
+        "formula": "=SUM(B10:B15)",
+        "result": "6",
+        "explanation": "Six 1s in column B. Change B15 from 1 to 0 and this cell reads 5, B6 climbs from 50.00 to 60.00, and every number in the Owed column of section 2 moves with it. A typed 6 would have held its ground and quietly told Theo he owed 50.00 for a gift he never joined."
+      },
+      "tips": [
+        "Type 1 and 0, not Y and blank. A Y in B10 turns the SUMPRODUCT in section 2 into #VALUE!, and that error replaces the person's entire owed figure rather than one cell of it.",
+        "Keep the gift totals in B4:D4, directly above the checkbox columns. Section 2 lines the share row up against the flag row, and that alignment is the whole reason the formula needs no TRANSPOSE.",
+        "One empty gift column is worse than a wrong total. With no 1s in D, cell D5 reads 0, D6 returns #DIV/0!, and SUMPRODUCT carries that error down all six rows of the Owed column at once."
+      ]
+    },
+    {
+      "title": "One SUMPRODUCT Per Person, and the TRANSPOSE Trap",
+      "content": "E10 multiplies the row of flags against the row of shares and adds the three products. Dana is 1 times 50.00 plus 1 times 32.10 plus 0 times 25.50, which is 82.10. That single formula is what lets participation differ per gift. The shortcut of dividing $504.90 by six bills everyone 84.15, which overcharges Marcus and Jonah by 8.65 each for a hamper they never joined, and leaves Elena 23.45 short. The dollars still add up to 504.90. They come out of the wrong six wallets.\n\nThe shape of the formula is the part people fight over. SUMPRODUCT does not stretch a 1 by 3 row against a 3 by 1 column, so a share column running down B6:B8 returns #VALUE! when paired with flags in B10:D10. Wrapping the column in TRANSPOSE repairs it and costs an array entry in Excel 2019 and earlier. Putting the shares in a row removes the problem, which is why the gift parameters sit above the checkbox columns instead of off to the side.",
+      "steps": [
+        {
+          "name": "E10, what this person owes",
+          "text": "82.10 for Dana. Two ranges of three cells each, multiplied pairwise and summed.",
+          "formula": "=SUMPRODUCT($B10:$D10,$B$6:$D$6)"
+        },
+        {
+          "name": "The Fill Handle down to E15",
+          "text": "Drag the corner of E10 to E15. The flag range keeps its row relative and the share range does not move, because $B$6:$D$6 is absolute on both axes."
+        },
+        {
+          "name": "L3, the three gifts added up",
+          "text": "504.90. The only number on the sheet that comes from receipts.",
+          "formula": "=SUM($B$4:$D$4)"
+        },
+        {
+          "name": "L4, the six owed figures added up",
+          "text": "504.90 as well. Two different routes to the same number.",
+          "formula": "=SUM($E$10:$E$15)"
+        },
+        {
+          "name": "L5, the gap",
+          "text": "0.00 on a correct sheet. Anything else means a flag is in the wrong column, or an Owed row has been overwritten with a typed number.",
+          "formula": "=$L$4-$L$3"
+        }
+      ],
+      "example": {
+        "formula": "=SUMPRODUCT($B15:$D15,$B$6:$D$6)",
+        "result": "$107.60",
+        "explanation": "Elena is the one person in on all three gifts: 50.00 plus 32.10 plus 25.50. The same formula copied to E10 returns 82.10 for Dana, and the only thing that changed is the row number, which is the point of writing it once."
+      },
+      "tips": [
+        "Both halves must stay 1 by 3. Add a fourth gift and you insert a column, then extend B10:D10 to B10:E10 and B6:D6 to B6:E6 in the same edit. Extend one and you get #VALUE! instead of a number that merely looks plausible.",
+        "=SUM($B10:$D10*$B$6:$D$6) returns the same 82.10 and reads clearly to anyone who has never used SUMPRODUCT. It needs Ctrl+Shift+Enter in Excel 2019 and earlier; Microsoft 365 and Google Sheets accept it as typed.",
+        "Type the Owed column as formulas, all six cells. A single typed 82.10 in E10 keeps L3 and L4 equal and destroys the only cross-foot on the page that would have caught it."
+      ]
+    },
+    {
+      "title": "Paid, Sent, Received: Three Questions, Three SUMIFS",
+      "content": "The ledger under the grid records money that actually moved, one row per movement: date, person, gift, type, amount, and who received it. Five rows. Three are purchases and two are repayments, and the Type column in D is what keeps those apart.\n\nF, G and H are the same SUMIFS three times with one criteria range swapped. Paid asks whether the type is Gift. Sent asks whether the type is Transfer and the person is you. Received asks whether the type is Transfer and the To column is you. Delete the Type column, or type Gift down all five rows, and Paid reads 539.90 against 504.90 of gifts. The Balance column in section 4 then sums to 35.00, the exact size of the two repayments. Nothing errors. A cell that should read 0.00 reads 35.00, and that is the only warning you get.",
+      "steps": [
+        {
+          "name": "A18:F18, the ledger headers",
+          "text": "Date, Person, Gift, Type, Amount, To. Type is a two-word list: Gift or Transfer. Nothing else, including lowercase g, because SUMIFS matches text exactly and \"gift\" would count as zero."
+        },
+        {
+          "name": "Rows 19 to 23, the five movements",
+          "text": "12/01 Dana Gift 300.00, 12/03 Priya Gift 128.40, 12/05 Marcus Gift 76.50, 12/06 Theo Transfer 20.00 to Dana, 12/07 Jonah Transfer 15.00 to Priya. The To column stays empty on the three purchase rows."
+        },
+        {
+          "name": "F10, what this person paid for gifts",
+          "text": "300.00 for Dana. Person in column B, type in column D, amount in column E.",
+          "formula": "=SUMIFS($E$19:$E$23,$B$19:$B$23,$A10,$D$19:$D$23,\"Gift\")"
+        },
+        {
+          "name": "G10, what this person sent back",
+          "text": "0.00 for Dana, 20.00 for Theo. Same formula, one criterion changed from Gift to Transfer.",
+          "formula": "=SUMIFS($E$19:$E$23,$B$19:$B$23,$A10,$D$19:$D$23,\"Transfer\")"
+        },
+        {
+          "name": "H10, what this person received",
+          "text": "20.00 for Dana, 15.00 for Priya. The criteria range moves from column B to column F, which is the only structural difference in the trio.",
+          "formula": "=SUMIFS($E$19:$E$23,$F$19:$F$23,$A10,$D$19:$D$23,\"Transfer\")"
+        }
+      ],
+      "example": {
+        "formula": "=SUMIFS($E$19:$E$23,$B$19:$B$23,$A15,$D$19:$D$23,\"Transfer\")",
+        "result": "$20.00",
+        "explanation": "Row 15 is Theo Marsh. He bought no gift, so the Gift SUMIFS returns 0.00 for him. He sent Dana 20.00 on 12/06, which is the one row where column B says Theo and column D says Transfer, so this cell reads 20.00 and his balance in section 4 is 20.00 lighter for it."
+      },
+      "tips": [
+        "All four ranges in a SUMIFS have to be the same height. Point one at $D$19:$D$24 while the rest end at row 23 and Excel returns #VALUE! without naming the argument that caused it.",
+        "The To column is empty on the three purchase rows, and a criterion of \"Dana Whitlock\" never matches an empty cell. One table can hold both kinds of movement, and Received still reads 20.00 for her.",
+        "Log a repayment on the day it lands. A transfer typed a week late still balances eventually, but until then the column says three people owe you money, and that is how a spreadsheet argument starts."
+      ]
+    },
+    {
+      "title": "Five Transfers, and a Column That Must Sum to Zero",
+      "content": "I10 is the whole ledger in one line: paid, minus sent, plus received, minus owed. Dana reads 237.90, Priya 61.30, Marcus 1.00, Elena negative 107.60, Theo negative 102.10, Jonah negative 90.50. Six numbers, one sum, and that sum is 0.00. A positive balance means the group owes you.\n\nThe settle list is typed by hand, because Excel has no minimal-transfer solver. Sort the Balance column, then pair the largest creditor with the largest debtor until every cell is zero. Elena pays Dana 107.60. Theo pays Dana 102.10, which leaves Dana 28.20 short of whole. Jonah covers that 28.20, then sends Priya 61.30 and Marcus 1.00. Five transfers for six people, and five is the floor here: each transfer clears at most one balance, and the final pair always clears together.",
+      "steps": [
+        {
+          "name": "I10, the balance",
+          "text": "237.90 for Dana. One line, four terms, no helper columns.",
+          "formula": "=F10-G10+H10-E10"
+        },
+        {
+          "name": "L6, the zero-sum check",
+          "text": "0.00. Wrapped in ROUND so a float artefact cannot print as -0.0000000000001 in a cell you are about to show six people.",
+          "formula": "=ROUND(SUM($I$10:$I$15),2)"
+        },
+        {
+          "name": "L7, the verdict",
+          "text": "Settled. Change one ledger row from Transfer to Gift and the same cell reads Off by $35.00, which is more useful than a number nobody interprets.",
+          "formula": "=IF($L$6=0,\"Settled\",\"Off by \"&TEXT($L$6,\"$#,##0.00\"))"
+        },
+        {
+          "name": "A27:C31, the settle list",
+          "text": "Elena to Dana 107.60, Theo to Dana 102.10, Jonah to Dana 28.20, Jonah to Priya 61.30, Jonah to Marcus 1.00. Typed values, not formulas. Five lines, and every balance in I10:I15 reads 0.00 afterwards."
+        }
+      ],
+      "example": {
+        "formula": "=$F$10-$G$10+$H$10-$E$10",
+        "result": "$237.90",
+        "explanation": "Dana paid 300.00 for the retirement gift, sent nothing back, received 20.00 from Theo, and owes 82.10 across two gifts. Paid 300.00 plus received 20.00 minus owed 82.10 is 237.90, which is what the other five people still have to hand her."
+      },
+      "tips": [
+        "L6 catches the mistake from section 3. It reads 0.00 when the ledger is closed and 35.00 when a repayment has been logged as a purchase, and no other cell on the page shows a problem in the second case.",
+        "Read the sign before you send anything. Balance is written from the payer's side, so the positive rows are the three people who fronted money and the negative ones are the three who still owe.",
+        "The settle block references nothing, on purpose. Typed transfers make the sheet a record of what you asked each person for, not a proposal that reshuffles itself when someone finally pays."
+      ]
+    },
+    {
+      "title": "The Two Cents That Rounding Invents",
+      "content": "Put 100.00 into B4 for a gift all six are in on and B6 reads 16.67. The cell stores 16.6666666666667. Six people handing over 16.67 makes 100.02, and no arrangement of six equal cent amounts reaches 100.00, because 100 divided by 6 has no two-decimal answer.\n\nRounding the Owed column is where that becomes visible. Each of the six rows shows 16.67, the column adds to 100.02, and the gift cost 100.00, so L5 reads 0.02 and the settle list leaves two cents unassigned. Leave Owed unrounded and the shares still total the gift cost to Excel's fifteen digits. Round only the number you ask each person to send, then log that transfer as a row, so the ledger absorbs the difference instead of you absorbing it in a group chat.",
+      "steps": [
+        {
+          "name": "B6, left alone",
+          "text": "16.6666666666667 with Currency formatting on top, which displays 16.67 and stores the full number. SUM adds the stored value.",
+          "formula": "=$B$4/$B$5"
+        },
+        {
+          "name": "B6 with ROUND",
+          "text": "16.67. Six of these total 100.02 and the gap cell stops reading 0.00. This is the version that looks tidier and balances worse.",
+          "formula": "=ROUND($B$4/$B$5,2)"
+        },
+        {
+          "name": "The round trip",
+          "text": "Send 16.67 from five people and 16.65 from the sixth, log all six as Transfer rows, and L6 returns to 0.00. One cent off each of the first five does not work; the last payment has to be the remainder."
+        }
+      ],
+      "example": {
+        "formula": "=ROUND($B$4/$B$5,2)",
+        "result": "$16.67",
+        "explanation": "Six rows holding that value add to 100.02 against a 100.00 gift, so the gap cell reports two cents that do not exist. =$B$4/$B$5 stores 16.6666666666667 in the same cell, the six shares still total 100.00, and only the amount you write into a message is rounded."
+      },
+      "tips": [
+        "Currency formatting shows two decimals and keeps fifteen. Those are different numbers, and SUM works with the second one.",
+        "The residual cent has an owner in practice. Whoever fronted the gift eats it, or the group rounds one transfer up. Either way log the amount that actually left someone's account, because the ledger's job is to describe what happened, not what divided evenly."
+      ]
+    }
+  ],
+  "functionsUsed": [
+    {
+      "name": "SUMPRODUCT",
+      "slug": "sumproduct",
+      "description": "SUMPRODUCT multiplies corresponding components of one or more arrays and returns the sum of those products. Aligned against a row of per-person shares it turns a row of 1s and 0s into one person's debt."
+    },
+    {
+      "name": "SUMIFS",
+      "slug": "sumifs",
+      "description": "SUMIFS adds values that satisfy multiple criteria across one or more ranges. Three of them split one ledger into paid, sent and received by swapping a single criteria range."
+    },
+    {
+      "name": "SUM",
+      "slug": "sum",
+      "description": "SUM adds all the numbers in a range of cells and returns the total. It counts participants in a flag column and cross-foots the gift totals against the owed figures."
+    },
+    {
+      "name": "ROUND",
+      "slug": "round",
+      "description": "ROUND rounds a number to a specified number of decimal places. On the zero-sum check it keeps float noise out of a cell that six people are going to read."
+    },
+    {
+      "name": "IF",
+      "slug": "if",
+      "description": "IF performs a logical test and returns one value if true and another if false. It turns the balance check into the word Settled instead of a number that needs explaining."
+    },
+    {
+      "name": "TEXT",
+      "slug": "text",
+      "description": "TEXT converts a number into text with a user-supplied format code. Here it prints a dollar amount inside the failure message when the ledger does not close."
+    }
+  ],
+  "summary": "A group gift ledger is one grid plus one ledger. The grid marks who is in on which gift with 1s and 0s, and a single SUMPRODUCT per person turns those flags into a share, which is the only way to bill Marcus for cookies and not for a hamper he skipped. The share row has to sit in the same columns as the flags, or the multiplication needs a TRANSPOSE and an array entry. The ledger records money that moved and its Type column separates a purchase from a repayment; collapse the two and the balance column sums to 35.00 instead of zero, with no error cell anywhere to explain it. Five typed transfers then close six balances, and the shares stay unrounded because 100 divided by 6 has no cent-exact answer. The trade-off is that the settle list is manual. Nothing here finds the shortest set of payments for you, and at thirty people you would want a script rather than a sorted column.",
+  "nextSteps": [
+    "Insert a column at E for a fourth gift, then extend both halves of the SUMPRODUCT to the new last column in the same edit. The gap cell in L5 is what tells you the two ranges still agree",
+    "Keep a second tab with no formulas in it and paste the five transfers there once everyone has paid. The working tab recalculates; that tab is the record you can point at in January",
+    "If a gift total changes, edit B4:D4 only. Every figure on the page except the five typed transfers follows those three cells, and the transfers are exactly what you would redo anyway"
+  ],
+  "relatedTutorials": [
+    "holiday-gift-budget-tracker",
+    "holiday-gift-card-balance-tracker",
+    "christmas-secret-santa-draw"
+  ]
+}
