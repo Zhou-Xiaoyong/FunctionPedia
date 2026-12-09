@@ -1,0 +1,223 @@
+{
+  "slug": "christmas-lights-cost-to-run",
+  "title": "Christmas Lights Cost to Run: 368 Watts, 66.24 kWh, $11.26",
+  "description": "A Christmas lights cost to run sheet for four runs: SUMPRODUCT that returns 368 watts, 66.24 kWh and $11.26 a season, plus what an LED swap really pays back.",
+  "category": "Use Cases & Templates",
+  "functions": ["SUMPRODUCT", "SUM", "ROUND", "IF", "TEXT"],
+  "intro": "Eighteen strands, four runs, 368 watts, and a January bill nobody itemizes. The lights are the easiest holiday expense to price exactly, because the box tells you the wattage and the meter tells you the rate. This sheet turns those two numbers into one dollar figure, then answers the question that follows: is swapping to LED worth buying new sets?",
+  "tags": ["Christmas", "Electricity Cost", "SUMPRODUCT", "Energy", "Holiday Budget"],
+  "estimatedTime": "12 min read",
+  "prerequisites": [
+    "Excel 2010 or later, or Google Sheets. SUMPRODUCT, ROUND, IF and TEXT all behave the same in both apps on this sheet",
+    "The watt rating off each light box or the tag near the plug, and the price per kilowatt-hour from your own utility bill. Neither number is on this page as a default, because both differ by set and by zip code",
+    "A decision on what counts as a run. One row per location is easier to check against the house than one row per box in the garage"
+  ],
+  "sections": [
+    {
+      "title": "Four Runs, Six Typed Columns, Three Calculated Ones",
+      "content": "Front porch, roof line, two front trees, four window frames. Three, five, four and six sets, 368 watts together, lit six hours a night for thirty nights. That is the whole input.\n\nColumns A through F are yours: location, type, number of sets, watts per set, hours per night, nights lit. Columns G through I are formulas. Cell B1 holds the rate, one number that every cost cell reads, so a rate change is one edit instead of four.\n\nType the rate as a plain decimal. 0.17 stands in for whatever your bill says, and it belongs in B1 rather than inside four separate formulas.",
+      "steps": [
+        {
+          "name": "B1, the rate per kWh",
+          "text": "A decimal like 0.17. Not 17, not 17 cents, not $0.17 with a currency format on it. Take the total dollar amount on your bill and divide by the kWh figure printed next to it, because the delivered rate includes distribution charges that the supply rate leaves out."
+        },
+        {
+          "name": "A4:F4, the headers",
+          "text": "Location, Type, Strands, W per set, Hours per night, Nights lit. Type is text only and computes nothing. It exists so you can sort the table later and see which runs are incandescent."
+        },
+        {
+          "name": "A5:F8, the four runs",
+          "text": "Front porch, Incandescent, 3, 40, 6, 30. Roof line, Incandescent, 5, 40, 6, 30. Two front trees, LED, 4, 4.8, 6, 30. Window frames, LED, 6, 4.8, 6, 30."
+        },
+        {
+          "name": "G5, watts on the porch",
+          "text": "120. Three sets at 40 watts each. Drag the Fill Handle from G5 down to G8 for 200, 19.2 and 28.8.",
+          "formula": "=C5*D5"
+        }
+      ],
+      "example": {
+        "formula": "=C6*D6",
+        "result": "200",
+        "explanation": "Five incandescent sets on the roof line at 40 watts each. Note what this formula does not do: it never touches the bulb count. A 100-bulb set and a 25-bulb set that both draw 40 watts get the same number here, which is correct for a power bill and wrong for nothing."
+      },
+      "tips": [
+        "Nights lit is not December's 31 days. It is how many evenings the lights are actually on, so 30 fits a household that skips a night. Change it to the real count and every dollar figure on the page moves with it.",
+        "A blank in F returns 0 kWh for that row with no error. The strand looks free and the total comes in low, so scan column F before you trust the bottom line.",
+        "Format B1 as General, not Currency. A currency format on a rate of 0.17 displays $0.17 and invites someone to retype it as 17."
+      ]
+    },
+    {
+      "title": "The Watt Column: Per Set, Not Per Bulb",
+      "content": "Light boxes state wattage two different ways and only one of them goes straight into column D. A set that draws 40 watts says 40 W on the front of the box. A set rated per bulb says 0.04 W somewhere in the fine print, next to a bulb count. Multiply those two first, then type the product.\n\nColumn D holds watts per set, because column C already counts sets. A 100-bulb LED string at 0.04 W per bulb is 4 watts, not 400. Getting that wrong by a factor of 100 is the most common error on this sheet, and the sheet will not warn you.\n\nThe other imported habit is the word equivalent. The 60 W equivalent figure on a room bulb describes brightness against an old incandescent, not draw. A 9 W LED that replaces a 60 W bulb draws 9 watts. Nothing on a light string is sold that way, but people bring the reading habit with them.",
+      "steps": [
+        {
+          "name": "D5, the incandescent rating",
+          "text": "40, plain. If the box says 40 W, the number is 40. No unit text in the cell."
+        },
+        {
+          "name": "D7, the LED rating",
+          "text": "4.8, which is a per-set figure for a 100-bulb LED string. A box quoting 0.048 W per bulb against 100 bulbs gives the same 4.8 after multiplying."
+        },
+        {
+          "name": "The text trap",
+          "text": "Type 40 W into D6, unit and all, and Excel stores text. The two-argument SUMPRODUCT below treats that entry as zero, so the total drops by 200 watts and no cell shows an error. The multiplication form of the same formula returns #VALUE! instead, which is the louder and more useful failure."
+        }
+      ],
+      "example": {
+        "formula": "=SUMPRODUCT(C5:C8,D5:D8)",
+        "result": "168",
+        "explanation": "With D6 holding the text 40 W, this returns 168 instead of 368: the roof line contributes nothing because a text entry counts as zero. Replace the same formula with =SUM(C5:C8*D5:D8) and you get #VALUE!, because the multiplication happens before the sum and text times a number has no answer. Both readings are correct Excel behavior. Only one of them tells you something is wrong."
+      },
+      "tips": [
+        "A leading space is text too. \" 40\" copied from a PDF or a product page looks identical in the cell and totals as zero. Clear the formatting with Ctrl+Shift+V, Values only, when you paste watt ratings.",
+        "Watts on the box are usually a maximum, measured at the rated voltage. A set on a dimmer or a smart plug draws less, so treat the label figure as the ceiling and your bill as the verdict.",
+        "If the box gives amps instead of watts, watts is amps times volts. A 0.34 A string on 120 V draws about 41 watts."
+      ]
+    },
+    {
+      "title": "368 Watts: Two Totals That Must Agree",
+      "content": "Column G adds to 368 with SUM, and the strand and watt columns multiply to 368 with SUMPRODUCT. Two routes, one number, and a gap cell that reads 0.00 when they match. That cross-foot is the only check on the page that catches a range pointing one row short.\n\nThe SUMPRODUCT version is worth keeping even though it looks redundant. It reads the raw inputs rather than the calculated column, so if someone overwrites G6 with a typed number, the two totals split apart and the gap cell says so.",
+      "steps": [
+        {
+          "name": "L3, the calculated column added up",
+          "text": "368. The row-by-row route.",
+          "formula": "=SUM($G$5:$G$8)"
+        },
+        {
+          "name": "L4, the inputs multiplied",
+          "text": "368 as well. Two arrays of four cells, multiplied pairwise and summed, with no helper column involved.",
+          "formula": "=SUMPRODUCT($C$5:$C$8,$D$5:$D$8)"
+        },
+        {
+          "name": "L5, the gap",
+          "text": "0.00 on a correct sheet. Wrapped in ROUND so a float artefact cannot print as -0.0000000000001 beside a total you are about to quote to someone.",
+          "formula": "=ROUND($L$3-$L$4,2)"
+        }
+      ],
+      "example": {
+        "formula": "=SUMPRODUCT($C$5:$C$8,$D$5:$D$8)",
+        "result": "368",
+        "explanation": "Eighteen sets in total, but the formula never adds them: it multiplies each row's set count by that row's wattage and sums the four products. 120 plus 200 plus 19.2 plus 28.8. Add a fifth run on row 9 and you extend both ranges to row 9 in the same edit, or the new row silently falls outside both totals."
+      },
+      "tips": [
+        "Both halves must be the same height. Point one at $C$5:$C$9 and the other at $D$5:$D$8 and you get #VALUE!, which names no argument and leaves you hunting.",
+        "In Excel, select the range and press Ctrl+T, then write =SUMPRODUCT(Table1[Strands],Table1[Watts]). Google Sheets has no structured references, so the same sheet there needs the explicit C5:C8 form. That is a real difference between the two apps, not a preference.",
+        "Never type over column G. It is the only column that lets the gap cell in L5 do its job."
+      ]
+    },
+    {
+      "title": "Watts to Kilowatt-Hours to Dollars",
+      "content": "368 watts for 180 hours is 66.24 kilowatt-hours, and at 0.17 that is 11.26 for the season. Put differently, one watt left on for the whole 180 hours costs about three cents. That ratio is why the numbers on this page stay small no matter how many strands go up.\n\nColumn H does the division per row, so you can see which run is responsible. The roof line alone is 36 kWh and 6.12 of the total, more than the other three runs combined.",
+      "steps": [
+        {
+          "name": "H5, energy for the porch",
+          "text": "21.6 kWh. Watts times hours, divided by 1,000 to reach kilowatts, with nights folded into the hours.",
+          "formula": "=G5*E5*F5/1000"
+        },
+        {
+          "name": "I5, the dollars",
+          "text": "3.672, displayed as $3.67. The rate is absolute, so the Fill Handle carries it down without shifting.",
+          "formula": "=H5*$B$1"
+        },
+        {
+          "name": "L6, the season total",
+          "text": "11.2608, displayed as $11.26.",
+          "formula": "=SUM($I$5:$I$8)"
+        },
+        {
+          "name": "L7, the verdict line",
+          "text": "Costs agree. Change one rate cell and this stays put, which is the point of a check that reads numbers rather than prose.",
+          "formula": "=IF($L$5=0,\"Costs agree\",\"Off by \"&TEXT($L$5,\"$#,##0.00\"))"
+        }
+      ],
+      "example": {
+        "formula": "=SUM($H$5:$H$8)*$B$1",
+        "result": "$11.26",
+        "explanation": "66.24 kWh times 0.17 is 11.2608. The cell stores four decimal places and displays two, so the column of four costs adds to the same 11.2608 as this one-step version. Rounding each row first gives 3.67, 6.12, 0.59 and 0.88, which totals 11.26 and hides a third of a cent you would never chase anyway."
+      },
+      "tips": [
+        "When every run shares the same hours and night count, the whole table collapses to one line: =SUMPRODUCT($G$5:$G$8)*$E$5*$F$5/1000*$B$1 returns the same 66.24 kWh and 11.2608. It breaks the moment one run has its own schedule, which is why the per-row column is the better default.",
+        "A timer set to five hours instead of six cuts the season to 55.2 kWh and 9.38, a saving of 1.88. Eight hours instead of six costs 15.01, or 3.75 more. Neither number justifies a device on price alone, but the eight-hour case is what happens when someone forgets to switch the porch off at midnight.",
+        "If your utility bills in tiers, the marginal rate applies here, not the average. Put the top-tier rate in B1 when the lights run in a month that already pushed you past the baseline."
+      ]
+    },
+    {
+      "title": "The LED Swap, Priced Honestly",
+      "content": "Replace the eight incandescent sets on the porch and roof with LED and the total falls from 368 watts to 86.4. That is 15.552 kWh and 2.64 for the season, so the swap saves 8.62 a year.\n\nNow price the sets. Eight LED strings at 96.00 in total gives a payback of 11.1 seasons. Ten years of Decembers, on a saving smaller than a takeout dinner. If the strings you own still light, replacing them for the power bill is not a financial decision, it is a hobby.\n\nBuy LED when a strand fails, and buy it for the reasons the arithmetic does support: it runs cool enough to touch, it puts less load on the outlet, and it lasts. Keep the incandescent sets you have. That is the whole recommendation, and the trade-off is honest too, because LED strings are sealed. One failed section usually means a new set, while an incandescent string comes back to life with a single bulb and a fuse.",
+      "steps": [
+        {
+          "name": "B10, what the replacement sets cost",
+          "text": "96.00 for eight sets. Type your own total, in whatever store you would actually buy from. Nothing on this page assumes a price."
+        },
+        {
+          "name": "B11, the new season cost",
+          "text": "2.64. Eight LED sets at 4.8 watts plus the two runs that were already LED, run through the same hours, nights and rate.",
+          "formula": "=ROUND((8*4.8+$G$7+$G$8)*$E$5*$F$5/1000*$B$1,2)"
+        },
+        {
+          "name": "B12, the annual saving",
+          "text": "8.62, from the current total minus the swapped total. It reads off the rounded 2.64, so the two cells always reconcile.",
+          "formula": "=ROUND(SUM($I$5:$I$8)-$B$11,2)"
+        },
+        {
+          "name": "B13, payback in seasons",
+          "text": "11.1. Cost divided by saving, to one decimal, because two would imply a precision the inputs do not have.",
+          "formula": "=ROUND($B$10/$B$12,1)"
+        },
+        {
+          "name": "B14, the call",
+          "text": "Keep the incandescent sets. Change the 5 in the test to 2 and the same cell flips to Replace them now, which is what it would say in a state where power costs several times more.",
+          "formula": "=IF($B$13>5,\"Keep the incandescent sets\",\"Replace them now\")"
+        }
+      ],
+      "example": {
+        "formula": "=ROUND($B$10/$B$12,1)",
+        "result": "11.1",
+        "explanation": "96.00 divided by 8.62. Ten full seasons pass before the new sets have paid for themselves, and by then a couple of them will have failed. The formula is only as good as B10, so run it with the price you would really pay rather than the one that makes the answer interesting."
+      },
+      "tips": [
+        "Load matters more than dollars at the outlet. A 15-amp, 120-volt circuit carries 1,800 watts, and running at 80 percent of that leaves 1,440. Your 368 watts sits at a quarter of the limit, so the real constraint on this display is the number of outlets, not the breaker.",
+        "Rated wattage is per set at full brightness. Two sets plugged end to end still draw the sum of both, and the box usually prints a maximum number of sets that may be connected in series. Read it before you chain twelve.",
+        "If the display grows every year, rebuild this sheet in November rather than January. The decision you are making is which sets to buy next, and that decision is cheaper before the displays are on the shelf."
+      ]
+    }
+  ],
+  "functionsUsed": [
+    {
+      "name": "SUMPRODUCT",
+      "slug": "sumproduct",
+      "description": "SUMPRODUCT multiplies corresponding entries in two or more arrays and returns the sum of those products. Here it turns a column of set counts and a column of watt ratings into one total wattage without a helper column."
+    },
+    {
+      "name": "SUM",
+      "slug": "sum",
+      "description": "SUM adds the numbers in a range. It totals the calculated watt, kWh and dollar columns, and cross-foots them against the SUMPRODUCT result."
+    },
+    {
+      "name": "ROUND",
+      "slug": "round",
+      "description": "ROUND returns a number rounded to a set number of digits. It keeps float noise out of the gap check and keeps the payback figure down to one honest decimal."
+    },
+    {
+      "name": "IF",
+      "slug": "if",
+      "description": "IF tests a condition and returns one of two values. On this sheet it converts the reconciliation gap into a readable verdict and the payback into a keep-or-replace call."
+    },
+    {
+      "name": "TEXT",
+      "slug": "text",
+      "description": "TEXT formats a number as text using a format code. It prints the gap as a dollar amount inside the failure message instead of leaving a bare decimal."
+    }
+  ],
+  "summary": "The sheet is six typed columns and three calculated ones, with the rate sitting in a single cell above the table. Watts per set times sets gives column G, hours and nights turn that into kWh, and the rate turns kWh into dollars. Eighteen strands across four runs come to 368 watts, 66.24 kWh and 11.26 for the season, and a watt costs about three cents for the whole display. The gap cell in L5 is the part worth keeping, because a text entry in the watt column quietly counts as zero and only a second total catches it. The LED swap is where the arithmetic argues against the sales pitch: 2.64 against 11.26 saves 8.62 a season, and eight new sets take 11.1 seasons to pay that back. Buy LED when a strand dies; do not replace working lights to chase the meter.",
+  "nextSteps": [
+    "Add a Nights lit column per run if any part of the display only comes on for the last week. The roof line often runs longer than the porch, and one shared night count hides that",
+    "Keep the sheet from year to year and add a Season column, so the January comparison shows whether the display grew or the rate did",
+    "If you buy LED sets anyway, retype column D for those rows and watch B12. The saving is per set replaced, so four sets is half the number in this example"
+  ],
+  "relatedTutorials": [
+    "christmas-group-gift-split-ledger",
+    "holiday-gift-budget-tracker",
+    "black-friday-price-tracker"
+  ]
+}
