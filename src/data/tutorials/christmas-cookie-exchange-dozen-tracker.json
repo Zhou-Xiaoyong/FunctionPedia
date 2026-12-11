@@ -1,0 +1,253 @@
+{
+  "slug": "christmas-cookie-exchange-dozen-tracker",
+  "title": "Christmas Cookie Exchange Dozen Math: 10 Bakers, 90 Dozen, 6 Short",
+  "description": "A Christmas cookie exchange dozen tracker for 10 bakers: apply the n-1 rule, add the MAX column that finds 6 missing dozen, and price a dozen honestly.",
+  "category": "Use Cases & Templates",
+  "functions": ["COUNTA", "SUM", "MAX", "MIN", "SUMPRODUCT", "COUNTIF", "ROUND", "IF"],
+  "intro": "Ten bakers, one table, 90 dozen cookies, and a group text where somebody offers six dozen like that settles it. It does not. An exchange with ten people needs nine dozen from each of them, and the sheet below is the four calculated columns that show which two did not bring it. Four typed columns carry the data; everything under them is a formula.",
+  "tags": ["Christmas", "Cookie Exchange", "Holiday Budget", "COUNTA", "Holiday Planning"],
+  "estimatedTime": "11 min read",
+  "prerequisites": [
+    "Excel 2010 or later, or Google Sheets. COUNTA, SUM, MAX, MIN, SUMPRODUCT, COUNTIF and ROUND behave the same in both apps on this sheet",
+    "The headcount and what each person paid for their ingredients. Nothing on this page assumes a grocery price",
+    "One row per baker, even when two bakers bring the same flavor. The count of rows is what drives every formula here"
+  ],
+  "sections": [
+    {
+      "title": "Why Nine Dozen, and Not Six",
+      "content": "Nine dozen is not a typo for six. Each baker walks the table and takes one dozen from each of the other nine people, so nine dozen go home in the bag. The same walk happens in reverse: you hand one dozen to each of the nine others, which means you bring nine. Ten bakers at nine dozen puts 90 dozen on the table, or 1,080 cookies.\n\nThe requirement sits in a single cell and moves with the guest list. Six bakers need five dozen each. Twelve bakers need eleven each, and the total climbs to 132 dozen, 1,584 cookies. The total grows as n times n minus one, so a table fills up far faster than the head count suggests.\n\nB1 holds a budget cap, B2 the headcount, B3 the per-person requirement, B4 the price a store-bought dozen would cost you. Header row is row 5. Bakers live in rows 6 through 15, and every summary figure sits in the L column so it never lands inside a data row.",
+      "steps": [
+        {
+          "name": "A5:H5, the headers",
+          "text": "Name, Variety, Dozens, Cost per dozen, Spend, Short, Take home, Running total. Eight headers, four of them feeding formulas in a moment."
+        },
+        {
+          "name": "B2, the headcount",
+          "text": "10. It counts entries in column A rather than trusting a number you typed once in November and never updated.",
+          "formula": "=COUNTA($A$6:$A$15)"
+        },
+        {
+          "name": "B3, dozens each person owes",
+          "text": "9. One dozen for each of the other bakers, which is the headcount minus your own row.",
+          "formula": "=B2-1"
+        },
+        {
+          "name": "L3, dozens the table needs",
+          "text": "90. The requirement times the number of bakers.",
+          "formula": "=B2*B3"
+        }
+      ],
+      "example": {
+        "formula": "=COUNTA($A$6:$A$15)-1",
+        "result": "9",
+        "explanation": "Ten names in column A, minus one for the baker doing the counting. Add an eleventh name in A16, extend the COUNTA range to row 16, and this cell reads 10 while L3 jumps to 110. Nothing else on the sheet has to change, which is the point of keeping the requirement in one place."
+      },
+      "tips": [
+        "A baker who cannot make it should be deleted from column A, not left in with zero dozen. Leaving the row in keeps the headcount at ten and the requirement at nine, so the sheet keeps telling nine people they owe nine dozen for an exchange of nine.",
+        "Do not put the requirement in as a typed 9. Someone will add a tenth baker, and a typed 9 is the one cell on the page that cannot notice.",
+        "If the group wants to swap half-dozens instead of dozens, the requirement stays 9 and column C holds 4.5. Everything downstream still works, because none of these formulas assume whole numbers."
+      ]
+    },
+    {
+      "title": "The Four Calculated Columns",
+      "content": "Typing column C is the only slow part, and it is where the two short rows appear. Carla types 7 and Hugo types 5. The other eight type 9, and the whole sheet takes about four minutes.\n\nColumns E through H are formulas. Each one reads the requirement in B3 with dollar signs on it, so dragging the Fill Handle from row 6 to row 15 never shifts the reference. That is the difference between a column and fifteen hand-typed numbers that drift apart the next time the guest list changes.\n\nThe Short column is the one people build wrong. A plain subtraction works until someone brings a surplus, and a surplus row cancels a real shortage somewhere else.",
+      "steps": [
+        {
+          "name": "E6, one baker's spend",
+          "text": "30.60. Nine dozen at 3.40. Drag to E15 for the full column, which adds to 322.20.",
+          "formula": "=C6*D6"
+        },
+        {
+          "name": "F6, the shortfall",
+          "text": "0 for a baker who brought the full nine. Carla reads 2, Hugo reads 4. The column totals 6, which is exactly the gap between what the table needs and what it has.",
+          "formula": "=MAX(0,$B$3-C6)"
+        },
+        {
+          "name": "G6, what goes home",
+          "text": "9, capped at the requirement. Carla goes home with 7 and Hugo with 5, because you cannot take home portions you did not supply. The column totals 84, matching the 84 dozen on the table.",
+          "formula": "=MIN(C6,$B$3)"
+        },
+        {
+          "name": "H6, running spend",
+          "text": "30.60 in the first row, 322.20 in the last. The growing range is the trick: $E$6 is locked so the start never moves, E6 is not, so each row adds one more cell to the sum.",
+          "formula": "=SUM($E$6:E6)"
+        }
+      ],
+      "example": {
+        "formula": "=MAX(0,$B$3-C8)",
+        "result": "2",
+        "explanation": "Carla's row. Nine required minus seven brought. Retype C15 as 12, as if Jonah baked a triple batch, and a plain =$B$3-C15 returns -3. The Short column then adds to 3 instead of 6, and the six dozen that are genuinely missing are reported as three. MAX(0,...) reports a 12-dozen baker as a zero surplus and keeps the shortage honest at 6, which is the number the group chat actually needs."
+      },
+      "tips": [
+        "Currency-format columns D, E and H, and leave C as General. A dozens column formatted as currency is how 9 turns into $9.00 in a screenshot nobody can read.",
+        "The gap between L3 and L4 is the only table-level check worth keeping: =L4-L3. It reads -6 here, and it stays at 0 only when every row in column F is 0.",
+        "Column H is a projection, not a limit. By the time you type the cap in B1 the groceries are already bought, so the number tells you what this exchange cost, not what you can still prevent."
+      ]
+    },
+    {
+      "title": "Ten Bakers, Eight Flavors: The Count That Looks Right",
+      "content": "Alina and Dev both bring chocolate chip. Ben and Jonah both bring gingerbread. Ten rows, eight distinct flavors, and that second number is a trap, because it sits one below the requirement of nine and looks like the answer to a different question.\n\nIt is not. Bakers take one dozen from each person at the table, so a taker ends up with nine dozen and two of them are chocolate chip. The requirement counts people. A flavor count cannot tell you how many dozen anyone owes.\n\nSet the requirement from the flavor count and the sheet asks for 8 dozen each, 80 dozen total, against 84 coming in and 90 needed. Nobody notices, because the sheet still computes clean totals and the group chat still says everything is handled.",
+      "steps": [
+        {
+          "name": "I3, distinct flavors",
+          "text": "8. Each row contributes one divided by the number of rows sharing its flavor, and those fractions add up to a whole number per flavor.",
+          "formula": "=SUMPRODUCT(1/COUNTIF($B$6:$B$15,$B$6:$B$15))"
+        },
+        {
+          "name": "I4, rows beyond the flavor count",
+          "text": "2. Two pairs, chocolate chip and gingerbread, which is why eight flavors came out of ten bakers.",
+          "formula": "=COUNTA($B$6:$B$15)-I3"
+        },
+        {
+          "name": "I5, the requirement beside it",
+          "text": "9. The two numbers sit next to each other on purpose. They should not match, and anyone who expects them to match is about to shrink the exchange by ten dozen.",
+          "formula": "=$B$3"
+        }
+      ],
+      "example": {
+        "formula": "=SUMPRODUCT(1/COUNTIF($B$6:$B$15,$B$6:$B$15))",
+        "result": "8",
+        "explanation": "Chocolate chip appears twice, so each of those two rows contributes 0.5, and the pair adds to 1. Gingerbread does the same. The six single-flavor rows contribute 1 each. Six plus two is eight. The formula is a division inside a sum, which is why it needs SUMPRODUCT to survive a single keystroke: plain SUM over 1/COUNTIF needs Ctrl+Shift+Enter in legacy Excel."
+      },
+      "tips": [
+        "Google Sheets has COUNTUNIQUE for this and Excel does not. In Sheets, =COUNTUNIQUE($B$6:$B$15) returns the same 8 with no division at all. In Microsoft 365, =COUNTA(UNIQUE($B$6:$B$15)) does the same job one function at a time.",
+        "COUNTIF does not care about case, so chocolate chip and Chocolate Chip still count as one flavor. A trailing space is different. COUNTIF treats it as a separate string, so a single stray space makes I3 read 9, which happens to match the requirement and looks correct.",
+        "A trailing space is invisible in the cell and survives a copy and paste from a group text. Select column B, put a single space in the Find box with nothing in Replace, and run it once before you trust I3."
+      ]
+    },
+    {
+      "title": "$322.20 for 84 Dozen: $3.84 Each",
+      "content": "Add column E and the table spent 322.20 on 84 dozen, which is 3.84 a dozen for a mixed bag of eight flavors. A store-bought dozen is the number in B4, typed as 5.99 here, so the exchange is 2.15 a dozen ahead and 180.60 ahead across the table.\n\nThe comparison is not quite fair and the sheet should not pretend otherwise. You are pricing a homemade assortment against one flavor off a supermarket shelf, and the 3.84 leaves your oven time out entirely. Three hours in the kitchen for nine dozen is twenty minutes a dozen, which makes a 2.15 saving look thinner than it did in the first paragraph.\n\nThe honest verdict is that the ingredients are the cheap part and the coordination is the expensive part. Bake your nine dozen, run this sheet, and put the hour you saved into the two rows that came up short, because six missing dozen is the only line here that costs anyone a portion.",
+      "steps": [
+        {
+          "name": "L4, dozens on the table",
+          "text": "84. Two bakers came in under nine, and this cell says so without anyone opening a calculator.",
+          "formula": "=SUM($C$6:$C$15)"
+        },
+        {
+          "name": "L5, the gap",
+          "text": "-6. Negative means short. A zero here is the only state in which the exchange is a fair trade of nine dozen for nine dozen.",
+          "formula": "=L4-L3"
+        },
+        {
+          "name": "L6, cost per dozen",
+          "text": "3.84. Total spend divided by dozens actually on the table, not by dozens the plan called for. Dividing 322.20 by 90 instead gives 3.58, which prices cookies that were never baked.",
+          "formula": "=ROUND(SUM($E$6:$E$15)/L4,2)"
+        },
+        {
+          "name": "B4, the store price",
+          "text": "5.99. Type your own, per dozen, for a cookie you would actually buy. It is the one number on the sheet that comes from outside it."
+        },
+        {
+          "name": "L7, the saving per dozen",
+          "text": "2.15. The store price in B4 minus the 3.84 above it. It reads off the rounded cell, so the two numbers never disagree by a cent.",
+          "formula": "=ROUND($B$4-L6,2)"
+        },
+        {
+          "name": "L8, the saving across the table",
+          "text": "180.60. Multiply the rounded 2.15 rather than recomputing from raw cents, and every cell on this row reconciles with every other.",
+          "formula": "=ROUND(L7*L4,2)"
+        },
+        {
+          "name": "L9, the plain-English verdict",
+          "text": "\"Table is short.\" A negative gap is the only state that needs a sentence, so this cell supplies one and stays out of the way when the numbers agree.",
+          "formula": "=IF($L$5<0,\"Table is short\",\"Table is whole\")"
+        }
+      ],
+      "example": {
+        "formula": "=ROUND(SUM($E$6:$E$15)/L4,2)",
+        "result": "3.84",
+        "explanation": "322.20 divided by 84 is 3.8357142857, and ROUND keeps it at 3.84 so the comparison in L7 lands on a clean 2.15. The denominator matters more than the rounding. Swap L4 for L3 and the same formula returns 3.58, a number eight cents lower than reality, because it spreads the spend over six dozen that nobody brought."
+      },
+      "tips": [
+        "Iris is the reason the average is 3.84 and not 3.74. Her double chocolate at 4.60 is the single most expensive dozen on the sheet, and dropping her row moves the cost per dozen to 3.74 with the shop price ten cents further ahead.",
+        "The comparison flips if your own cost per dozen passes B4. Type 6.50 into D6 on a bad vanilla year and the sheet starts arguing against the exchange, which is exactly what a cost sheet is supposed to do.",
+        "Leave B1 as an input even though it changes nothing else. A cap of 250 flags the last two rows through the running total, and that flag is worth seeing before you volunteer to host next December."
+      ]
+    },
+    {
+      "title": "The Three Cells That Break the Sheet",
+      "content": "Three entries break this workbook and none of them look like mistakes. All three are ordinary things people type.\n\nA unit on a dozens cell is the first. Type 9 doz into C11 and the cell becomes text. SUM ignores it, so L4 drops from 84 to 75 and L5 reports -15 as though three more bakers had gone missing. The spend cell on the same row throws #VALUE!, which is the loud failure, while the quiet one happens two feet away in the summary block.\n\nA blank cost cell is the second. Clear D14 and Iris contributes nothing to column E, so the table total falls to 280.80 and the cost per dozen to 3.34. The exchange suddenly looks 50 cents a dozen cheaper and nothing on the page is flagged.\n\nThe third is not a mistake at all. A budget cap in B1 is a number you type after the fact, and the running total in column H crosses it at Iris on row 14, at 286.65 against a 250 cap. Two rows end up over the line, and no formula can put the money back.",
+      "steps": [
+        {
+          "name": "C11 with a unit attached",
+          "text": "\"9 doz\", typed as text. L4 becomes 75, L5 becomes -15, and E11 shows #VALUE! because a text cell will not multiply. Two different symptoms, one typo.",
+          "formula": "=SUM($C$6:$C$15)"
+        },
+        {
+          "name": "D14, cleared",
+          "text": "The row still shows nine dozen, so the count looks right, while L6 reads 3.34 and L7 reads 2.65. A price drop that did not happen.",
+          "formula": "=ROUND(SUM($E$6:$E$15)/L4,2)"
+        },
+        {
+          "name": "B1 against column H",
+          "text": "250 in the cap, 286.65 in H14 and 322.20 in H15. Two rows over, counted here rather than eyeballed.",
+          "formula": "=COUNTIF($H$6:$H$15,\">\"&$B$1)"
+        }
+      ],
+      "example": {
+        "formula": "=SUM($C$6:$C$15)",
+        "result": "75",
+        "explanation": "Eighty-four dozen minus the nine in the text cell C11. SUM walks past text without complaint, which is why this failure survives a review. The same typo in a column you multiply shows #VALUE! immediately. Anything summed needs a second check, and on this sheet that check is L3: 90 needed against 75 offered reads -15, a shortage no group of ten bakers has ever had."
+      },
+      "tips": [
+        "Excel marks a number stored as text with a green triangle in the corner of the cell. Google Sheets has no such marker, so read the alignment instead: text sits left, numbers sit right by default.",
+        "Column H is the only column that must not be sorted. The running total is built on row order, so sorting by spend turns it into a meaningless staircase. Freeze it to values first, or sort by column A only.",
+        "In Google Sheets, a spilled formula that collides with typed cells returns #REF!, where Excel returns #SPILL!. If you see #REF! in a cell you never pointed at a bad reference, look for something spilled underneath it."
+      ]
+    }
+  ],
+  "functionsUsed": [
+    {
+      "name": "COUNTA",
+      "slug": "counta",
+      "description": "COUNTA counts non-empty cells in a range. Here it counts bakers in column A so the requirement in B3 follows the guest list instead of a number typed in November."
+    },
+    {
+      "name": "SUM",
+      "slug": "sum",
+      "description": "SUM adds the numbers in a range. It totals the spend column, the dozens on the table, and it builds the running total in column H through a growing range."
+    },
+    {
+      "name": "MAX",
+      "slug": "max",
+      "description": "MAX returns the largest value in a range. With a zero in it, MAX(0,...) turns any surplus into a zero so an over-baker cannot cancel a real shortage."
+    },
+    {
+      "name": "MIN",
+      "slug": "min",
+      "description": "MIN returns the smallest value in a range. With the requirement as a ceiling, it caps take-home at nine dozen so nobody leaves with portions they never supplied."
+    },
+    {
+      "name": "SUMPRODUCT",
+      "slug": "sumproduct",
+      "description": "SUMPRODUCT multiplies corresponding entries in arrays and sums the products. It also carries the distinct-flavor count, where each row contributes the reciprocal of how many rows share its flavor."
+    },
+    {
+      "name": "COUNTIF",
+      "slug": "countif",
+      "description": "COUNTIF counts cells matching one criterion. It sits inside the flavor count as the divisor, and it counts the rows whose running total crossed the budget cap."
+    },
+    {
+      "name": "ROUND",
+      "slug": "round",
+      "description": "ROUND returns a number rounded to a set number of digits. It keeps the cost per dozen at two decimals so the comparison against the store price lands on a clean figure."
+    },
+    {
+      "name": "IF",
+      "slug": "if",
+      "description": "IF tests a condition and returns one of two values. On this sheet it converts the table-level gap into a plain verdict instead of leaving a negative number to interpret."
+    }
+  ],
+  "summary": "Ten bakers owe nine dozen each, because each of them takes one dozen from the other nine, and the sheet says so in three cells above the table. B2 counts the bakers, B3 subtracts one, L3 multiplies the two. The typed columns are name, flavor, dozens and cost per dozen. Spend, shortfall, take-home and running total are formulas, and MAX(0,...) is the one that keeps a surplus from cancelling a shortage. Ten rows put eight flavors on the table, one fewer than the requirement of nine, which is why a flavor count cannot set the requirement. Carla at 7 dozen and Hugo at 5 leave the table 6 dozen short, 84 against 90, at 3.84 a dozen against a store price of 5.99. Bake the nine, fill the short rows before December 20, and keep the sheet in the same file as the guest list so B3 is never typed by hand.",
+  "nextSteps": [
+    "Swap the flavor column for a nut column and count it with COUNTIF before the exchange, so the person with the allergy is not the person discovering the pecan bars on arrival",
+    "Add a Ready column with a date, then use COUNTIF to see how many bakers hit the deadline instead of reading the group chat at midnight",
+    "Scale one recipe to nine dozen with the batch math in our recipe scaling sheet, since nine dozen is 108 cookies and most dough recipes yield four dozen"
+  ],
+  "relatedTutorials": [
+    "christmas-group-gift-split-ledger",
+    "thanksgiving-recipe-scaling-formulas",
+    "holiday-gift-budget-tracker"
+  ]
+}
