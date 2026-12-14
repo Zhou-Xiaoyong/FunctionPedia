@@ -1,0 +1,280 @@
+{
+  "slug": "christmas-tree-cost-break-even",
+  "title": "Real vs Artificial Christmas Tree Cost: Break-Even in Year 3",
+  "description": "Real vs artificial Christmas tree cost across 12 years: a cumulative lead column, the COUNTIF that returns break-even in year 3, and 791.53 ahead by year 12.",
+  "category": "Use Cases & Templates",
+  "functions": ["ROUND", "SUM", "IF", "MOD", "COUNTIF", "COUNTA", "TEXT", "MINIFS", "INDEX", "MATCH"],
+  "intro": "Eleven days before Christmas, the tree lot wants 78 and the boxed artificial tree on the shelf costs 249, and the only question that decides anything is how many Decembers you keep that box. Answer it in a column instead of in your head, because the answer moves twice: once in year 3 and again in year 7, when the second box gets bought. Twelve rows of cumulative spend settle it, and four ordinary typed cells can flip the verdict with no error message anywhere.",
+  "tags": ["Christmas", "Cost Comparison", "Break-Even", "MOD", "Holiday Budget"],
+  "estimatedTime": "12 min read",
+  "prerequisites": [
+    "Excel 2019 or later, or Google Sheets. ROUND, SUM, IF, MOD, COUNTIF, COUNTA and TEXT work the same in both. MINIFS needs Excel 2019 or Microsoft 365, and AGGREGATE does not exist in Sheets at all",
+    "Two prices you looked up yourself: what the lot charges this week and what the box costs. The sample uses 78 and 249, and every figure below moves the moment you replace them",
+    "The years you would honestly keep an artificial tree. Six is the sample number. Change it to four and one cell on the page changes with it"
+  ],
+  "sections": [
+    {
+      "title": "Six Typed Cells, Twelve Rows, One Column That Decides",
+      "content": "B2 through B7 hold everything that comes from outside the sheet. The lot price this year in B2, 78. The extras a cut tree drags in every December in B3, 12 for a stand, water and the curbside pickup sticker. The annual increase you expect at the lot in B4, 5%. The box in B5, 249. The years you keep it in B6, 6. The box's own extras in B7, 8 for fuses, a spare bulb set and a storage bag.\n\nRow 9 is the header row and the only place words live. A9 to G9 read Year, Real cost, Real running, Artificial cost, Artificial running, Lead, Ahead. Column A carries 1 through 12, and the six columns beside it are formulas.\n\nLead is the column worth scrolling to, and it is plain subtraction: real tree spent so far, minus box spent so far. Negative means the cut tree is ahead on money. In year 1 the cell reads -167.00, and watching that number cross zero is the decision.",
+      "steps": [
+        {
+          "name": "B2:B7, the six numbers",
+          "text": "78, 12, then 5%, then 249, 6, 8. Format B4 as a percentage and B2, B3, B5, B7 as currency before a single formula goes in. A 5 typed into a General cell is five hundred percent, and section five shows what that does."
+        },
+        {
+          "name": "A9:G9, seven headers",
+          "text": "Year, Real cost, Real running, Artificial cost, Artificial running, Lead, Ahead. Keep the word running in two of them, because those are the cells people accidentally total."
+        },
+        {
+          "name": "A10:A21, the years",
+          "text": "Type 1 in A10, 2 in A11, select both and drag the Fill Handle to A21. A typed 12 at the bottom is a range that ends where the data stops, which is what you want if you extend the table later."
+        },
+        {
+          "name": "B10, the cut tree in year 1",
+          "text": "90.00. The lot price plus the stand-and-pickup number, rounded to cents inside the row so the running total below it adds rounded values rather than raw ones.",
+          "formula": "=ROUND($B$2*(1+$B$4)^(A10-1)+$B$3,2)"
+        },
+        {
+          "name": "C10, the running total",
+          "text": "90.00. The start of the range is locked and the end is not, so each row adds one more cell. Drag it to C21 and the column ends at 1,385.53.",
+          "formula": "=SUM($B$10:B10)"
+        },
+        {
+          "name": "F10, the lead",
+          "text": "-167.00. The cut tree has spent 90.00 and the box has spent 257.00, so the box is 167.00 behind after one Christmas. This is the cell the rest of the page explains.",
+          "formula": "=C10-E10"
+        }
+      ],
+      "example": {
+        "formula": "=ROUND($B$2*(1+$B$4)^(A10-1)+$B$3,2)",
+        "result": "90.00",
+        "explanation": "In year 1 the exponent is zero, so the price term collapses to the lot price and the row is 78 plus 12. The caret is doing the work that matters later: A10-1 counts Christmases already bought, so year 12 raises 1.05 to the eleventh power and returns 145.41 instead of 78. Lock $B$2 and $B$4 with dollars on both sides or the Fill Handle turns them into B3 and B5 by row 21, and the table quietly prices an artificial tree as the lot price."
+      },
+      "tips": [
+        "Cost per year is the number people quote, and it hides the shape of the column. Real tree: 1,385.53 divided by 12 is 115.46. Box: 594.00 divided by 12 is 49.50. The box's average only looks small because ten of its twelve rows are 8.00 and one is 249.00.",
+        "Leave row 22 empty. A blank row under a growing-range SUM is harmless, but a text note in A22 turns the table into something a later sort will reorder, and the running totals in C and E are built on row order."
+      ]
+    },
+    {
+      "title": "Year 12 Costs 145.41 a Tree, Not 78",
+      "content": "A flat 78 in every row is the version of this comparison that gets shared, and it is wrong in the direction that flatters the box. Cut-tree prices at a lot have risen most years, and the sheet carries that as a single percentage instead of twelve guessed prices.\n\nB4 at 5% turns the annual column into 90.00, 93.90, 98.00, 102.29 and onward, reaching 145.41 by year 12. The cumulative column ends at 1,385.53 instead of the 1,080.00 a flat 78 would produce, and that 305.53 difference is the escalation, not a rounding artifact.\n\nThe break-even year moves with it. Type 0 into B4 and the flat comparison puts the box ahead in year 4, because a fixed 90.00 against a 257.00 first year needs four years to close the gap. At 5% it closes one year earlier.",
+      "steps": [
+        {
+          "name": "B4 as a percentage",
+          "text": "0.05 with the cell formatted as Percentage, which displays 5%. Typing 5% into a General cell also works, since Excel converts the keystroke to 0.05. Typing 5 does not."
+        },
+        {
+          "name": "B12, year 3 against a flat price",
+          "text": "98.00. Three years of 5% compounding is 1.1025 on the lot price, plus the 12.00 of extras. A flat column would still read 90.00 here and the lead in F12 would be -3.00 instead of 8.90."
+        },
+        {
+          "name": "C21, the twelve-year total",
+          "text": "1,385.53. Escalation adds 305.53 to the flat-price 1,080.00 across the table, or 25.46 a Christmas once it is spread over the twelve."
+        },
+        {
+          "name": "B4 cleared, then 0",
+          "text": "Zero is a valid input: it freezes the lot price and returns 1,080.00 in C21 with break-even in year 4. Clear the cell entirely and the price stops escalating, which is the same result by a different route and the reason a blank percentage is easy to miss."
+        }
+      ],
+      "example": {
+        "formula": "=ROUND($B$2*(1+$B$4)^(A21-1)+$B$3,2)",
+        "result": "145.41",
+        "explanation": "Year 12 is the eleventh power, not the twelfth: 78 times 1.05 to the eleventh is 133.41, plus 12.00 of extras. Count the gap between A10 and A21 and you get eleven steps of growth, which is exactly how many Decembers follow the first one. Raise it to the twelfth power out of habit and the row reads 152.08, a 6.67 error that pushes the twelve-year total to 1,392.20 and makes the box look 6.67 better than it is."
+      },
+      "tips": [
+        "Do not replace B4 with twelve hand-typed prices unless you actually have them. A guessed row of prices creates the illusion of data and no one can audit it later, while one percentage is a stated assumption you can argue with.",
+        "If your lot has held the same price for years, put 0 in B4 and say so in a cell beside it. The sheet is more useful when the assumption is visible than when it is generous."
+      ]
+    },
+    {
+      "title": "Tree Two Arrives in Year 7 and Gives Back 140.47",
+      "content": "The artificial column is where MOD earns its place. A box is not a subscription, so years 2 through 6 cost 8.00 and nothing else. Year 7 costs 257.00 again, because that is the year the second box gets bought.\n\nD10 asks whether this year is a purchase year and adds the upkeep either way. MOD takes the year minus one, divides by the years you keep the tree, and returns zero on every replacement year. Year 7 is the sixth Christmas, 6 modulo 6 is 0, so the 249.00 comes back.\n\nThat single row is why the lead column is not a straight line. It climbs to 305.55 at year 6, drops to 165.08 at year 7, then climbs again. The box gives back 140.47 the year it is replaced, and it stays ahead anyway, because the cut tree spent 116.53 in that same year.",
+      "steps": [
+        {
+          "name": "D10, the box in year 1",
+          "text": "257.00. Purchase year, so the tree price plus the 8.00 of upkeep. The IF returns the price instead of zero and the addition outside it handles the rest.",
+          "formula": "=IF(MOD(A10-1,$B$6)=0,$B$5,0)+$B$7"
+        },
+        {
+          "name": "D11, year 2",
+          "text": "8.00. MOD of 1 divided by 6 is 1, the test fails, and the cell carries only the upkeep."
+        },
+        {
+          "name": "D16, year 7",
+          "text": "257.00. The second box. Change B6 to 4 and this purchase moves to D14 with the next one in D18, which is the whole of what that input controls.",
+          "formula": "=IF(MOD(A16-1,$B$6)=0,$B$5,0)+$B$7"
+        },
+        {
+          "name": "E10, the running total for the box",
+          "text": "257.00, then 265.00, then 273.00. Same growing range as column C, anchored on $D$10.",
+          "formula": "=SUM($D$10:D10)"
+        },
+        {
+          "name": "F16, the lead after the second box",
+          "text": "165.08. Down from 305.55 the year before, and still positive, which is the detail a payback article usually leaves out.",
+          "formula": "=C16-E16"
+        },
+        {
+          "name": "G16, a readable verdict per row",
+          "text": "\"Artificial\" on this row, \"Real\" on rows 10 and 11. Text in a table beats a signed number when the person reading it is standing in a store.",
+          "formula": "=IF(F16>0,\"Artificial\",\"Real\")"
+        }
+      ],
+      "example": {
+        "formula": "=C16-E16",
+        "result": "165.08",
+        "explanation": "Year 7 in full: 719.08 spent at the lot against 554.00 spent on boxes, two of them. The year before, the same subtraction returns 305.55. Nothing went wrong between rows 15 and 16, the replacement did exactly what B6 said it would. Reading only the final row of a table like this makes the artificial tree look unbeatable at 791.53, when the honest picture is a sawtooth that dips every six years."
+      },
+      "tips": [
+        "Keep the replacement price at B5 rather than typing 249 into D16. The whole column then follows one cell, and next year's increase gets entered once instead of in the rows you remember.",
+        "A real box does not get replaced on a schedule. Six years is a planning number, not a lifespan, and the model's weakness is visible here: it charges a full second tree in year 7 even if the first one lasts nine."
+      ]
+    },
+    {
+      "title": "Year 3 Is 8.90 Ahead, Which Is a Tie",
+      "content": "Every payback claim needs one cell that says the year out loud. The lead column turns positive at year 3 by 8.90, and 8.90 is not a win. It is the point where three years of tree buying equals one box plus three years of fuses.\n\nThe portable formula counts the negative rows and adds one. Two rows are negative here, so break-even reads 3. Counting works only while a replacement year costs less than the lead built up behind it: at six years the lead reaches 305.55 before a 257.00 box lands, so the column crosses once and stays positive. Set B6 to 3 and that stops being true. Five rows go negative, the column changes sign five times, and this cell reports year 6, a year that is 56.55 ahead until the box in year 7 puts it 83.92 behind again.\n\nMINIFS is the cleaner statement of the same question, and the second cell is there to agree with the first. When two formulas disagree, one of them is pointing at the wrong range, and a range that slid one row is the usual reason.",
+      "steps": [
+        {
+          "name": "H2, the break-even year",
+          "text": "3. Counts the rows where the lead is still negative and moves one past them. Rows 10 and 11 are negative, so the answer is 3.",
+          "formula": "=IF(COUNTIF($F$10:$F$21,\"<0\")=COUNTA($F$10:$F$21),\"Never\",COUNTIF($F$10:$F$21,\"<0\")+1)"
+        },
+        {
+          "name": "H3, the same answer, spelled differently",
+          "text": "3. The smallest year whose lead is not negative. One function, no counting logic, and it survives a column that dips later.",
+          "formula": "=MINIFS($A$10:$A$21,$F$10:$F$21,\">=0\")"
+        },
+        {
+          "name": "H4, the margin at break-even",
+          "text": "8.90. The value of the lead in the year it first crosses. Under about 20 dollars this is a tie with scheduling noise, and the decision belongs to whichever tree you would rather have in the room.",
+          "formula": "=INDEX($F$10:$F$21,MATCH($H$2,$A$10:$A$21,0))"
+        },
+        {
+          "name": "H5, years needed on price alone",
+          "text": "3.04. The box price divided by the gap between a cut tree's annual cost and the box's upkeep. Anything under this and the box never catches up, whatever the table shows.",
+          "formula": "=ROUND($B$5/(($B$2+$B$3)-$B$7),2)"
+        },
+        {
+          "name": "H6, the sentence",
+          "text": "\"Artificial leads from year 3 and is $791.53 ahead by year 12\". TEXT formats the number inside the string, so the cell reads like a conclusion instead of a raw total.",
+          "formula": "=IF($H$2=\"Never\",\"No break-even in 12 years\",\"Artificial leads from year \"&$H$2&\" and is \"&TEXT($F$21,\"$#,##0.00\")&\" ahead by year 12\")"
+        }
+      ],
+      "example": {
+        "formula": "=COUNTIF($F$10:$F$21,\"<0\")+1",
+        "result": "3",
+        "explanation": "Two negative rows, one positive answer. The count works because the lead crosses once and stays crossed: 8.90, 103.19, 202.00 and up. Set B6 to 3 and it stops working, because five rows are negative and the count adds one to the last of them, returning 6. H3 in the row below still returns 3, since MINIFS looks for the smallest non-negative year instead of assuming a single crossing. That disagreement is the check, not decoration."
+      },
+      "tips": [
+        "AGGREGATE does this in one formula on Excel only: =AGGREGATE(15,6,$A$10:$A$21/($F$10:$F$21>=0),1). Google Sheets returns #NAME? for it, so the COUNTIF version is the one to keep in a file that gets shared.",
+        "A text year in column A breaks both formulas without an error. If A10 holds \"Year 1\" instead of 1, COUNTIF still counts, MINIFS returns 0, and the two cells disagree in a way that looks like a formula bug."
+      ]
+    },
+    {
+      "title": "Four Typed Cells That Flip the Verdict",
+      "content": "Four cells break this table, none of them throws a message you would notice, and all four are things people type.\n\nFive in B4 instead of 5% is the first. Excel stores 500%, so year 12 costs 28,298,170,380.00 at the lot, the lead column reads 33,957,803,976.00, and the verdict cell cheerfully reports the box is ahead. Everything calculates. Nothing warns.\n\nA cleared B2 is the second and the quietest. Blank counts as zero in arithmetic, so the cut tree costs 12.00 a year and wins every row: the lead ends at -450.00 and the sentence reads no break-even in 12 years, which is arithmetically correct and useless as a decision.\n\nA price pasted as text is the third. Copy \"$249\" from a listing and B5 holds a string, so column D returns #VALUE! on every row and the running total in E goes with it. Excel flags the cell with a green triangle. Google Sheets marks nothing, which is why the sheet deserves one ISNUMBER check beside the prices.\n\nZero in B6 is the fourth and the only loud one. MOD divides by the years you keep the box, so the table fills with #DIV/0! from row 10 down. That one is easy to fix, and the three above are the reason it matters.\n\nThe settings that are not mistakes deserve a number too. Four years instead of six means three boxes over twelve Christmases, 843.00 spent, and a 12-year lead of 542.53 rather than 791.53. At three years the lead ends at 293.53, 41.50 a Christmas off the original margin, and the column stops behaving: it goes negative in years 4, 5 and 7, so the verdict cell reports 6 while the last row reports 293.53.\n\nBuy the box if you will keep it past year 3 and the shelf it lives on is free. Buy the cut tree if either of those is false, because the whole margin at year 3 is 8.90 and a storage locker at 40 a month erases a 791.53 lead in two years of rent.",
+      "steps": [
+        {
+          "name": "B4 set to 5",
+          "text": "The annual column ends at 28,298,170,380.00 and F21 at 33,957,803,976.00. The break-even cell returns 2 and MINIFS agrees, so the only visible symptom is a number too wide for the column.",
+          "formula": "=ROUND($B$2*(1+$B$4)^(A21-1)+$B$3,2)"
+        },
+        {
+          "name": "B2 cleared",
+          "text": "-450.00 in the lead column. The box loses to a tree that costs nothing, and no cell says the price is missing.",
+          "formula": "=C21-E21"
+        },
+        {
+          "name": "B5 carrying a currency symbol as text",
+          "text": "\"$249\" pasted from a listing. Column D returns #VALUE!, because the IF hands text to an addition. Excel flags the cell with a green triangle; Google Sheets marks nothing, so check with ISNUMBER($B$5) before you trust the row."
+        },
+        {
+          "name": "B6 set to 0",
+          "text": "#DIV/0! from row 10 downward. MOD cannot divide by zero, and the SUM in column E carries the error to the bottom of the table."
+        },
+        {
+          "name": "B6 set to 4",
+          "text": "542.53 by year 12, with purchases in rows 10, 14 and 18. The break-even year stays 3, because the first box still pays for itself; only the long-run total cares how long it lasts.",
+          "formula": "=$C$21-$E$21"
+        },
+        {
+          "name": "B6 set to 3, the setting that breaks the verdict cell",
+          "text": "H2 returns 6 here while H3 returns 3, and the lead is negative in rows 10, 11, 13, 14 and 16. The last row still says 293.53, which is the number to trust when the column stops being a line.",
+          "formula": "=IF(COUNTIF($F$10:$F$21,\"<0\")=COUNTA($F$10:$F$21),\"Never\",COUNTIF($F$10:$F$21,\"<0\")+1)"
+        }
+      ],
+      "example": {
+        "formula": "=ROUND($B$2*(1+$B$4)^(A21-1)+$B$3,2)",
+        "result": "28298170380.00",
+        "explanation": "The same formula that returns 145.41 with 0.05 in B4 returns 28.3 billion with 5 in it. Six to the eleventh power is 362,797,056, times 78, plus 12. The tell is not the error, it is the currency format dropping its decimals and the column suddenly needing to be twice as wide. Reformatting B4 as a percentage after typing 5 does not fix it either, because the stored value is already 5 and the format only changes the display to 500%."
+      },
+      "tips": [
+        "Format B4 as Percentage before you type anything into it. The format does not convert an existing 5, and a cell that displays 500% while the table beside it has grown to billions is the worst possible combination of correct and wrong.",
+        "Sort nothing on this sheet. Columns C, E and F are built on row order, and sorting by the lead column turns both running totals into a staircase of numbers that no longer mean anything."
+      ]
+    }
+  ],
+  "functionsUsed": [
+    {
+      "name": "ROUND",
+      "slug": "round",
+      "description": "ROUND returns a number rounded to a set number of digits. It keeps each year's tree price at cents so the running totals add rounded values rather than raw floating-point results."
+    },
+    {
+      "name": "SUM",
+      "slug": "sum",
+      "description": "SUM adds the numbers in a range. On this sheet it builds both cumulative columns through a growing range anchored on the first data row."
+    },
+    {
+      "name": "IF",
+      "slug": "if",
+      "description": "IF tests a condition and returns one of two values. It decides whether a given year is a purchase year for the artificial tree, and it turns the break-even count into a plain sentence."
+    },
+    {
+      "name": "MOD",
+      "slug": "mod",
+      "description": "MOD returns the remainder after division. Taking the year minus one modulo the years you keep the tree returns zero on every replacement year, which is how the second box lands in year 7."
+    },
+    {
+      "name": "COUNTIF",
+      "slug": "countif",
+      "description": "COUNTIF counts cells matching one criterion. It counts the years still behind the box, and one past that count is the break-even year."
+    },
+    {
+      "name": "COUNTA",
+      "slug": "counta",
+      "description": "COUNTA counts non-empty cells. It supplies the number of rows as a guard, so a table with no positive lead returns Never instead of a year past the bottom."
+    },
+    {
+      "name": "TEXT",
+      "slug": "text",
+      "description": "TEXT converts a number into text with a format code. It formats the twelve-year lead with a currency sign inside the verdict sentence, so the cell reads as a conclusion."
+    },
+    {
+      "name": "MINIFS",
+      "slug": "minifs",
+      "description": "MINIFS returns the smallest value meeting one or more conditions. Applied to the year column with a non-negative lead as the condition, it returns the break-even year in a single function."
+    },
+    {
+      "name": "INDEX",
+      "slug": "index",
+      "description": "INDEX returns the value at a given position in a range. It pulls the lead in the break-even year out of the lead column, which is how the 8.90 margin gets reported next to the year itself."
+    },
+    {
+      "name": "MATCH",
+      "slug": "match",
+      "description": "MATCH returns the position of a value in a range. Paired with INDEX, it turns the break-even year into a row number so the lead column can be read at exactly that year."
+    }
+  ],
+  "summary": "Six typed cells feed twelve rows, and one of them, the 5% in B4, is what separates this table from the flat-price comparison that gets shared every December. The cut tree runs 90.00 to 145.41 a year and 1,385.53 over twelve Christmases; the box runs 594.00, including a second 249.00 in year 7 that gives back 140.47 of its lead without ever surrendering it. Lead crosses zero in year 3 by 8.90, which is a tie, not a win, so the decision only becomes real if you keep the box past that point: six years puts you 791.53 ahead, four years 542.53, three years 293.53. The trade-off the arithmetic cannot price is a shelf held for eleven months and one 249.00 charge in a December that already has a budget. Buy the box if you will keep it, buy the cut tree if you will not, and put your own two prices in B2 and B5 before you believe either number.",
+  "nextSteps": [
+    "Type your lot's actual price into B2 and the box you would really buy into B5, then read H2 before anything else, since a break-even past the years you would keep the tree ends the comparison",
+    "Change B6 to the number of years you honestly expect, and watch the purchases move from rows 10 and 16 to rows 10, 14 and 18, because that one input decides whether 791.53 or 293.53 is the number you are arguing about",
+    "Take the 249.00 from B5 into the holiday gift budget sheet so the December that pays for the box shows the hit, rather than spreading it across twelve years of arithmetic"
+  ],
+  "relatedTutorials": [
+    "christmas-lights-cost-to-run",
+    "holiday-gift-budget-tracker",
+    "black-friday-price-tracker"
+  ]
+}
