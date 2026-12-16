@@ -1,0 +1,334 @@
+{
+  "slug": "christmas-drive-vs-fly-cost",
+  "title": "Christmas Drive vs Fly Cost: $22.46 Apart, Break-Even at 2.88 Travelers",
+  "description": "A Christmas drive vs fly sheet for three travelers: $699.54 by car, $722.00 in the air, and the break-even at 2.88 travelers, $181.51 airfare, and $3.52 gas.",
+  "category": "Use Cases & Templates",
+  "functions": ["SUM", "ROUND", "ROUNDUP", "IF", "IFERROR", "TEXT", "ABS", "COUNTIF"],
+  "intro": "Three people, 1,800 round-trip miles, a 189 fare, and two totals that finish 22.46 apart. The car costs 699.54 once gas, wear, tolls, and one hotel night each way are counted, and the flight costs 722.00 once checked bags and five days of airport parking join the three fares. Every number is a cell, so one changed fare or pump price moves the verdict without rebuilding the sheet.",
+  "tags": ["Christmas", "Travel", "Cost Comparison", "Break-Even", "Holiday Budget"],
+  "estimatedTime": "12 min read",
+  "prerequisites": [
+    "Excel 2010 or later, or Google Sheets. SUM, ROUND, ROUNDUP, IF, IFERROR, TEXT, ABS and COUNTIF behave the same in both apps on this sheet",
+    "Your own trip numbers: the distance each way, the fare you can actually book for December 23 to December 27, and what your car gets on the highway. The sample uses 1,800 round-trip miles, 189 a seat, and 26 mpg, and none of those are market quotes",
+    "A wear figure for your car and an honest answer to what an hour of your holiday time is worth. Both stay as inputs at the top, so the verdict can be read with or without them"
+  ],
+  "sections": [
+    {
+      "title": "Seventeen Inputs, Two Blocks, One Cell That Decides",
+      "content": "A Christmas trip built around a December 23 departure and a December 27 return has two totals worth writing down: what the drive really adds to the car, and what the flight really adds to the fare. Both live on this sheet as rows, not as opinions.\n\nInputs sit in B4 through B20 and nowhere else. Column A names them, column B holds the values, and nothing above row 22 does arithmetic. The drive block runs from row 22 to row 28 and the flight block from row 29 to row 34. Comparison cells sit in B35 to B42, the time block in B44 to B49, and the five-row traveler table over in H3 to L8.\n\nThe verdict is a cell, not a feeling. In the sample, three seats at 189 plus fees total 722.00, the car totals 699.54, and the cell that asks which is smaller reads Drive.",
+      "steps": [
+        {
+          "name": "A1 and A3:B3, the frame",
+          "text": "Write \"Christmas trip: drive or fly\" in A1, then Input in A3 and Value in B3. Format the money cells B6, B8, B10, B12, B13, B14, B16 and B20 as Currency, and leave the rest as General so travelers and bags stay whole numbers."
+        },
+        {
+          "name": "A4:B10, the trip inputs",
+          "text": "Round-trip miles 1800, Travelers 3, Airfare per traveler 189, Checked bags each way 1, Bag fee per bag each way 35, Days at airport parking 5, Airport parking per day 17. Type the bag count and the bag fee separately so you can change one without touching the other."
+        },
+        {
+          "name": "A11:B14, the car inputs",
+          "text": "Car MPG 26, Gas per gallon 3.20, Wear per mile 0.12, Tolls round trip 24. The wear figure is your own assumption about tires, oil, and extra depreciation on this trip, not a quoted rate from anyone."
+        },
+        {
+          "name": "A15:B20, lodging and time",
+          "text": "Hotel nights on the road 2, Hotel per night 119, Drive speed (mph) 65, Flight hours each way 1.75, Airport hours per flight day 2.5, Value of one travel hour 0. The zero at B20 keeps time out of the money total until you decide what an hour is worth to you."
+        },
+        {
+          "name": "A22 and A29, two block headers",
+          "text": "Write Drive in A22 and Fly in A29. Every comparison cell points at B27 or B33, so the two cost blocks never get confused for each other even when they sit one row apart."
+        },
+        {
+          "name": "B27, the drive total",
+          "text": "699.54 once the four cost rows above it are filled in. The range is tight on purpose: adding a fifth driving cost later means widening it once, deliberately.",
+          "formula": "=SUM(B23:B26)"
+        },
+        {
+          "name": "B33, the flight total",
+          "text": "722.00 once the three lines above it are filled in. Same shape as the drive total, one block lower.",
+          "formula": "=SUM(B30:B32)"
+        },
+        {
+          "name": "B37, which one is cheaper",
+          "text": "\"Drive\". One comparison, two words, and it updates the moment any input above it changes.",
+          "formula": "=IF(B27<B33,\"Drive\",\"Fly\")"
+        }
+      ],
+      "example": {
+        "formula": "=IF(B27<B33,\"Drive\",\"Fly\")",
+        "result": "Drive",
+        "explanation": "699.54 is smaller than 722.00, so the test is TRUE and the cell returns the first string. The formula reads only the two totals, which is why every fee and assumption below them gets a fair hearing: if the flight loses, the reason sits in rows 30 to 32, not in the verdict cell. A tie returns Fly, since the test is strictly less than; change it to <= if you want driving to win a tie."
+      },
+      "tips": [
+        "Keep every input in column B. A second column of numbers beside the first is how one distance ends up in the gas formula and another in the wear formula, and the two totals quietly stop describing the same trip.",
+        "Shade B4:B20 and put a border around B27 and B33. Nothing enforces which cells are typed and which are calculated, so a little formatting does the one job the sheet cannot do for itself."
+      ]
+    },
+    {
+      "title": "The Car Costs $699.54, and Gas Is Less Than a Third of It",
+      "content": "The drive block has four lines, and one of them surprises people. Gas gets the attention, and at 26 mpg and 3.20 a gallon across 1,800 miles it comes to 221.54, which is 31.7 percent of what the car actually costs. The rest is the part that stays invisible because it never shows up as a single receipt.\n\nWear is 1,800 miles at 0.12, or 216.00. Tolls are typed at 24.00, and two hotel nights add 238.00. Set the hotel nights to 0 for a straight-through drive driven by two people in shifts, and the car drops to 461.54.\n\nDivide the total by the miles and the trip costs 0.39 a mile all in. Divide it by three travelers and it costs 233.18 each, a figure worth remembering because the flight comes to 240.67 a seat.",
+      "steps": [
+        {
+          "name": "B23, gas",
+          "text": "221.54. 1,800 divided by 26 is 69.23 gallons, times 3.20 a gallon. Rounding inside the row keeps the four lines adding to the total you can read.",
+          "formula": "=ROUND($B$4/$B$11*$B$12,2)"
+        },
+        {
+          "name": "B24, wear",
+          "text": "216.00. 1,800 miles at 0.12. If you would rather start from a cents-per-mile figure off a car-cost calculator, divide it by 100 and type that into B13; the formula only cares that the number is per mile.",
+          "formula": "=ROUND($B$4*$B$13,2)"
+        },
+        {
+          "name": "B25, tolls",
+          "text": "24.00. One cell, one reference. Typing 24 here instead of pointing at B14 creates the only hard-coded cost in the block, and it is the one that fails to change when you reroute around a toll road.",
+          "formula": "=$B$14"
+        },
+        {
+          "name": "B26, hotel on the road",
+          "text": "238.00. Two nights at 119. Set B15 to 0 for a straight-through drive and the total follows on its own.",
+          "formula": "=$B$15*$B$16"
+        },
+        {
+          "name": "B28, cost per mile",
+          "text": "0.39. The drive total over 1,800 miles. Handy when part of the trip is a route you would drive anyway, because the marginal mile is what the decision turns on.",
+          "formula": "=ROUND(B27/$B$4,2)"
+        }
+      ],
+      "example": {
+        "formula": "=ROUND($B$4/$B$11*$B$12,2)",
+        "result": "221.54",
+        "explanation": "Order of operations carries this one. Excel divides and multiplies left to right, so 1,800 divided by 26 gives gallons and the gallons get multiplied by the pump price. Wrap the bottom in brackets by habit and type =$B$4/($B$11*$B$12) instead, and the cell returns 21.63, which drops the drive total to 499.63 and makes the car look about 200 dollars cheaper than it is."
+      },
+      "tips": [
+        "Round each line to cents before summing, as the ROUND in every row does. The displayed column then adds to the displayed total in your head, and nobody spends ten minutes hunting a cent that only exists in the fifteenth decimal place.",
+        "Wear per mile is the weakest number in the block, and the sheet should say so. Insurance and registration get paid whether you drive or not, so only tires, oil, and extra depreciation belong in B13. The IRS mileage rate bundles all of it together, which makes it a tax figure rather than a trip figure."
+      ]
+    },
+    {
+      "title": "The Flight Costs $722.00, and $155.00 of It Never Shows on the Fare",
+      "content": "Three seats at 189 is 567.00. That is the number everyone quotes, and it is 78.5 percent of the flight's real cost. The remaining 155.00 arrives in two lines that are easy to forget at the moment of booking: bags and parking.\n\nOne checked bag each way at 35 is 70.00 for the household, not per person. Five days at the airport lot at 17 is 85.00. Together they push the flight from 567.00 to 722.00, which is 240.67 a traveler against the car's 233.18, a gap of 7.49 a seat.\n\nThe flight still wins by a wide margin at two travelers, because none of the 155.00 shrinks when the group does. That asymmetry is what the next section turns into a break-even.",
+      "steps": [
+        {
+          "name": "B30, fares",
+          "text": "567.00. Travelers times airfare per traveler. Keep the round-trip fare in B6 so the multiplier is 3 and not 6; a one-way fare typed into a round-trip cell doubles the whole comparison.",
+          "formula": "=ROUND($B$5*$B$6,2)"
+        },
+        {
+          "name": "B31, checked bags",
+          "text": "70.00. One bag at 35, charged on the way out and on the way back, so the 2 at the end is the round trip. Two checked bags would read 140.00 without touching anything else.",
+          "formula": "=$B$7*$B$8*2"
+        },
+        {
+          "name": "B32, airport parking",
+          "text": "85.00. Five days at 17. The trip behind those days leaves December 23 and returns December 27; count both the drop-off day and the pickup day if the lot bills by calendar day rather than by 24 hours.",
+          "formula": "=$B$9*$B$10"
+        },
+        {
+          "name": "B34, cost per traveler",
+          "text": "240.67. The per-seat figure with fees folded in, against the car's 233.18. IFERROR keeps a cleared traveler count from turning the cell into an error.",
+          "formula": "=IFERROR(ROUND(B33/$B$5,2),\"Add travelers\")"
+        },
+        {
+          "name": "B35, fly minus drive",
+          "text": "22.46. Positive means flying costs more. Negative would mean the verdict has flipped, which is why the sentence in B42 computes both directions instead of assuming the car wins.",
+          "formula": "=B33-B27"
+        },
+        {
+          "name": "B36, gap per traveler",
+          "text": "7.49. The same gap split three ways, and small enough that one fee decides it: drop the checked bag fee in B8 and the flight wins by 47.54.",
+          "formula": "=IFERROR(ROUND((B33-B27)/$B$5,2),\"Add travelers\")"
+        }
+      ],
+      "example": {
+        "formula": "=IFERROR(ROUND(B33/$B$5,2),\"Add travelers\")",
+        "result": "240.67",
+        "explanation": "722.00 divided by three is 240.666..., rounded to 240.67. IFERROR is there for the edge case as much as the display: clear B5 and the division hits zero, so the cell says Add travelers instead of #DIV/0!. The same guard sits on B36. It does not sit on B40, the fare ceiling in the next section, which still throws the error at zero travelers and is useful for showing which cells were protected."
+      },
+      "tips": [
+        "Bag fees are per bag each way, not per person, so a family of three checking one shared bag pays 70.00, not 210.00. Give each traveler their own bag by setting B7 to 3 and the bag line becomes 210.00, widening the gap to 162.46 in the car's favor.",
+        "Parking grows with the calendar, not with the group. A one-day delay in the return flight adds 17.00 to the flight and nothing to the drive, which is why the parking days cell belongs at the top beside the traveler count."
+      ]
+    },
+    {
+      "title": "Three Ceilings: $181.51 Airfare, $3.52 Gas, 2.88 Travelers",
+      "content": "A single verdict is thin evidence when the fare can move before you book. Three cells turn the same arithmetic into a ceiling for each lever, which is what you compare against a fare alert or a pump sign.\n\nTravelers is the first lever. The flight carries 155.00 of fixed cost that does not move with headcount, so subtract it from 699.54, divide the remaining 544.54 by the 189 fare, and the crossing sits at 2.88 travelers. Round that up and driving wins from the third traveler onward; at two, the flight is 533.00 against 699.54 and wins by 166.54.\n\nThe other two ceilings point the other way. Divide the same 544.54 three ways and the airfare has to come in at 181.51 or lower for three seats to beat the car. Gas has to reach a crossing point of 3.5244, which the cell displays as 3.52: at a pump price of 3.52 the car is still 0.31 ahead, and at 3.53 it is 0.38 behind.",
+      "steps": [
+        {
+          "name": "B38, break-even travelers",
+          "text": "2.88. Drive total minus the flight's fixed fees, divided by the fare. Above this number the car is cheaper; below it the flight is.",
+          "formula": "=ROUND((B27-(B31+B32))/$B$6,2)"
+        },
+        {
+          "name": "B39, travelers where driving starts to win",
+          "text": "3. ROUNDUP with zero decimals never sends 2.88 down to 2, because two travelers do not fill the car. A family of four clears the line comfortably; a couple or a solo traveler does not.",
+          "formula": "=ROUNDUP((B27-(B31+B32))/$B$6,0)"
+        },
+        {
+          "name": "B40, highest airfare that still beats the car",
+          "text": "181.51. Divide by travelers instead of the fare and the threshold moves to the seat price. At 181.51 the flight totals 699.53, one cent under the drive; at 181.52 it totals 699.56 and loses by two cents; at 189.00 it loses by 22.46.",
+          "formula": "=ROUND((B27-(B31+B32))/$B$5,2)"
+        },
+        {
+          "name": "B41, gas price where the flight wins",
+          "text": "3.52. Flight total minus every driving cost that is not gas, divided by the 69.23 gallons the trip burns. It is the pump price where the two totals meet, rounded to the nearest cent.",
+          "formula": "=ROUND((B33-(B24+B25+B26))/($B$4/$B$11),2)"
+        },
+        {
+          "name": "B42, the sentence",
+          "text": "\"Drive is cheaper by $22.46 for 3 travelers\". TEXT formats the gap with a dollar sign inside the string, and the IF swaps both the wording and the subtraction so the number never prints negative.",
+          "formula": "=IF(B27<B33,\"Drive is cheaper by \"&TEXT(B33-B27,\"$#,##0.00\")&\" for \"&$B$5&\" travelers\",\"Fly is cheaper by \"&TEXT(B27-B33,\"$#,##0.00\")&\" for \"&$B$5&\" travelers\")"
+        },
+        {
+          "name": "H3:L8, the traveler table frame",
+          "text": "Headers Travelers, Fly cost, Drive cost, Cheaper, Gap in H3 to L3, then 1 through 5 typed down H4:H8. The table is built from formulas rather than Excel's Data Table, so the same cells open unchanged in Google Sheets."
+        },
+        {
+          "name": "I4:J8, both costs for each count",
+          "text": "344.00 for one traveler and 533.00, 722.00, 911.00, 1,100.00 down the column. J4 is just =$B$27 dragged to J8, because the car does not get more expensive as more people ride in it.",
+          "formula": "=ROUND(H4*$B$6+$B$31+$B$32,2)"
+        },
+        {
+          "name": "K4, which mode wins at that count",
+          "text": "\"Fly\", \"Fly\", \"Drive\", \"Drive\", \"Drive\" down column K. Only the flight column moves with the row, because only the flight charges per traveler.",
+          "formula": "=IF(I4<J4,\"Fly\",\"Drive\")"
+        },
+        {
+          "name": "L4, the gap at that count",
+          "text": "355.54, 166.54, 22.46, 211.46 and 400.46. ABS keeps the gap a positive distance whichever side is cheaper, so the column can be read at a glance.",
+          "formula": "=ROUND(ABS(J4-I4),2)"
+        },
+        {
+          "name": "B51, how many traveler counts the car wins",
+          "text": "3. Three of the five rows in the table. One COUNTIF reads the verdict column, so the summary stays true when a fare change pushes the pattern toward the car.",
+          "formula": "=COUNTIF($K$4:$K$8,\"Drive\")"
+        }
+      ],
+      "example": {
+        "formula": "=ROUNDUP((B27-(B31+B32))/$B$6,0)",
+        "result": "3",
+        "explanation": "544.54 divided by 189 is 2.8811, and ROUNDUP takes it to 3 instead of letting a plain ROUND send 2.88 down to 2. The direction matters because the answer is a threshold, not an average: at two travelers the flight wins by 166.54, and the car only takes the lead at the third seat. Type 181.51 into B6 and the same formula returns 4, because 544.54 divided by 181.51 is 3.0001 and three seats at the exact ceiling come to 699.53, one cent under the drive."
+      },
+      "tips": [
+        "The airfare ceiling divides by the traveler count, while the traveler break-even divides by the fare. Both read B5 and B6, so entering a one-way fare in one of them and a round-trip fare in the other quietly produces two thresholds from two different trips.",
+        "Read the ceilings as lines rather than points. A fare of 181.00 wins by 1.54, 181.51 wins by a cent, and 181.52 loses by two cents; a gas price of 3.52 leaves the car 0.31 ahead and 3.53 puts it 0.38 behind."
+      ]
+    },
+    {
+      "title": "Nineteen Hours, a $1.17 Hour, and the Cells That Break the Verdict",
+      "content": "The money gap is 22.46, and the time gap is far larger. Driving 1,800 miles at 65 mph is 27.69 hours behind the wheel. Flying is 8.50 hours once 1.75 in the air and 2.5 at the airport are counted each way. Flying saves 19.19 hours of a Christmas week.\n\nPut a price on that hour in B20 and the 1.17 in B47 becomes the number to argue with. At zero, time is free and the car wins by 22.46. At 25 an hour the saved time is worth 479.75, the flight's effective cost drops to 242.25, and flying wins by 457.29. The crossing sits at 1.17 an hour, which is another way of saying almost any value you put on a vacation hour sends this particular trip toward the airport.\n\nThe last part is where the sheet bites. Four ordinary entries move these totals in ways that look like arithmetic going wrong: a fare pasted with a dollar sign, a zero traveler count, a zero mpg, and the hotel nights cell set to 0. Only the last one is not a mistake.",
+      "steps": [
+        {
+          "name": "B44, drive hours round trip",
+          "text": "27.69. 1,800 miles at an average 65 mph. Set B17 to 60 and it reads 30.00; the average speed a holiday route actually delivers is the input most likely to be optimistic.",
+          "formula": "=ROUND($B$4/$B$17,2)"
+        },
+        {
+          "name": "B45, flight hours round trip",
+          "text": "8.50. 1.75 gate-to-gate plus 2.5 at the airport, times two directions. The airport allowance covers the early arrival and the wait for bags, which is why it is bigger than the flight itself.",
+          "formula": "=ROUND(($B$18+$B$19)*2,2)"
+        },
+        {
+          "name": "B46, hours the flight saves",
+          "text": "19.19. Drive hours minus flight hours. It is the quantity the next cell divides into the money gap.",
+          "formula": "=B44-B45"
+        },
+        {
+          "name": "B47, hourly value where flying wins",
+          "text": "1.17. 22.46 divided by 19.19. Price an hour above this and the flight is the cheaper option before a single bag fee is repriced.",
+          "formula": "=ROUND((B33-B27)/B46,2)"
+        },
+        {
+          "name": "B48, what the saved hours are worth",
+          "text": "0.00 while B20 is 0, and 479.75 once B20 is set to 25. A zero here is not a claim that time is worthless; it is the sheet keeping the cash comparison separate from the time one.",
+          "formula": "=ROUND(B46*$B$20,2)"
+        },
+        {
+          "name": "B49, flight cost after pricing time",
+          "text": "722.00 at zero and 242.25 at 25. Compare it with B27, not with B33: the time value is subtracted from the flight because the drive's 27.69 hours are the thing being priced, and subtracting it from both would cancel it out.",
+          "formula": "=ROUND(B33-B48,2)"
+        },
+        {
+          "name": "B6 carrying a currency symbol as text",
+          "text": "\"$189\" pasted from a booking page. B6 holds text, B30 returns #VALUE! because ROUND will not multiply text by 3, B33 inherits it, and B37 shows the error instead of a mode. Excel marks B6 with a green triangle; Google Sheets only left-aligns it, so test with ISNUMBER($B$6) before trusting the totals.",
+          "formula": "=ROUND($B$5*$B$6,2)"
+        },
+        {
+          "name": "B5 set to 0",
+          "text": "Zero travelers prices the seats at 0.00 and drops the flight to 155.00, so Drive wins by 544.54. B34 and B36 catch the division and read Add travelers; B40 was not wrapped and shows #DIV/0!. That contrast is the fastest audit of which cells you remembered to guard.",
+          "formula": "=ROUND((B27-(B31+B32))/$B$5,2)"
+        },
+        {
+          "name": "B11 set to 0",
+          "text": "#DIV/0! in B23, and the error rides into B27, B35, B37 and the threshold cells B38 to B42. Every input still looks like a normal number, which is the danger: the cell that breaks a model usually sits one row from the totals and is formatted like every other input.",
+          "formula": "=ROUND($B$4/$B$11*$B$12,2)"
+        },
+        {
+          "name": "B15 set to 0, the straight-through drive",
+          "text": "The car totals 461.54, the gap grows to 260.46, the break-even falls from 2.88 travelers to 1.62, and the airfare ceiling drops from 181.51 to 102.18. Not every changed cell is an error; this one is the most useful scenario on the sheet.",
+          "formula": "=ROUND((B27-(B31+B32))/$B$6,2)"
+        }
+      ],
+      "example": {
+        "formula": "=ROUND(B46*$B$20,2)",
+        "result": "0.00",
+        "explanation": "19.19 hours times the zero in B20. Replace that zero with 25 and the cell reads 479.75, which feeds B49 and changes the answer from Drive by 22.46 to Fly by 457.29. The $B$20 lock is the part to keep: the formula refers to one input cell three blocks up, and a relative reference copied anywhere would point at a blank cell and price the saved hours at zero without warning."
+      },
+      "tips": [
+        "The verdict cell B37 ignores time entirely, and that is deliberate. Keep one row that answers the cash question and one that answers the time question, so a reader who values their hours differently can see exactly which line moved.",
+        "Nothing on this sheet needs rewriting for Google Sheets. The only visible difference in daily use is that Excel flags a number stored as text with a green triangle while Sheets leaves it left-aligned and silent, which is why the text-fare check earns its own step."
+      ]
+    }
+  ],
+  "functionsUsed": [
+    {
+      "name": "SUM",
+      "slug": "sum",
+      "description": "SUM adds the numbers in a range. On this sheet it totals the four driving lines in B27 and the three flight lines in B33, and those two totals are all the verdict cell reads."
+    },
+    {
+      "name": "ROUND",
+      "slug": "round",
+      "description": "ROUND rounds a number to a set number of decimal places. Every cost row rounds to cents before it is summed, and the threshold cells round their answers so the numbers match what a fare page or pump sign shows."
+    },
+    {
+      "name": "ROUNDUP",
+      "slug": "roundup",
+      "description": "ROUNDUP rounds a number up, always away from zero. It turns the 2.88-traveler break-even into the third traveler, because the car only takes the lead once a whole seat is added."
+    },
+    {
+      "name": "IF",
+      "slug": "if",
+      "description": "IF tests a condition and returns one of two values. It names the cheaper mode in B37, swaps the wording of the verdict sentence in B42, and fills the Cheaper column of the five-row traveler table."
+    },
+    {
+      "name": "IFERROR",
+      "slug": "iferror",
+      "description": "IFERROR returns a custom result when a formula errors. It catches the division by travelers in the per-traveler cells so a zero headcount reads Add travelers instead of #DIV/0!."
+    },
+    {
+      "name": "TEXT",
+      "slug": "text",
+      "description": "TEXT converts a number into text with a format code. It turns the 22.46 gap into $22.46 inside the verdict sentence so the cell reads as a conclusion rather than a bare number."
+    },
+    {
+      "name": "ABS",
+      "slug": "abs",
+      "description": "ABS returns a number without its sign. The Gap column of the traveler table subtracts the two costs either way round, and ABS keeps the result a positive distance whichever side is cheaper."
+    },
+    {
+      "name": "COUNTIF",
+      "slug": "countif",
+      "description": "COUNTIF counts cells that meet one criterion. It counts how many of the five traveler counts land on Drive, turning the what-if table into a single summary number."
+    }
+  ],
+  "summary": "Three travelers, 1,800 round-trip miles, and a 189 fare put the drive at 699.54 against 722.00 for the flight, a 22.46 gap for the car once gas, wear, tolls, a hotel night each way, bags, and parking all count. The car holds that lead from 2.88 travelers upward; an airfare of 181.51 or lower, gas above 3.52, or an hour valued past 1.17 flips the flight ahead. The trade-off no total can price is 19.19 hours of a Christmas week behind the wheel against two airport waits and a baggage claim. Book with your own B6: under 181.51 for these three seats, fly; above it and with three or more travelers, drive, knowing the whole margin is 22.46 and one checked bag fee decides it.",
+  "nextSteps": [
+    "Type the fare you can actually book for your dates into B6 and read B40 first, since a fare under the ceiling ends the argument before bags or parking are even priced",
+    "Set B20 to what an hour of your holiday time is worth and read B47; a crossing at 1.17 an hour means the flight wins on time even in the trips where the car wins on cash",
+    "Carry the driving total from B27 into the holiday gift budget sheet, so the December that pays for the trip shows the same number as the trip sheet"
+  ],
+  "relatedTutorials": [
+    "christmas-tree-cost-break-even",
+    "black-friday-delivery-cutoff",
+    "holiday-gift-budget-tracker"
+  ]
+}
