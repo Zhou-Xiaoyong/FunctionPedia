@@ -1,0 +1,304 @@
+{
+  "slug": "christmas-tipping-sheet",
+  "title": "Christmas Tipping Sheet: 14 Stops, $430 Planned, $30 Over Budget",
+  "description": "A Christmas tipping sheet for 14 stops: $430 planned on a $400 budget, $265 in cash rounded up to $280 from the ATM, and the single $30 cut that fits it.",
+  "category": "Use Cases & Templates",
+  "functions": ["SUM", "IF", "TEXT", "SUMIF", "ROUNDUP", "COUNTIF", "COUNTBLANK", "SUMIFS", "COUNTA", "COUNT", "MAXIFS", "ROUND"],
+  "intro": "Fourteen stops, 430.00 planned, and a 400.00 budget: this Christmas tipping sheet is 30.00 short before the first envelope is sealed. Cash makes the gap harder to ignore, because 265.00 of the 430.00 has to come out of an ATM in 20-dollar bills, which turns into 280.00 withdrawn and 15.00 that belongs to no envelope. Every figure below is a cell, so the shortfall closes the moment one optional tip comes out of the plan.",
+  "tags": ["Christmas", "Tipping", "Holiday Budget", "Tracker", "Checklist"],
+  "estimatedTime": "12 min read",
+  "prerequisites": [
+    "Excel 2019 or later, or Google Sheets. SUM, SUMIF, SUMIFS, COUNTIF, COUNTBLANK, ROUND, ROUNDUP, IF and TEXT behave the same in both apps; MAXIFS needs Excel 2019 or Microsoft 365 and is native in Google Sheets",
+    "The list of people you actually tip in December and what you plan to hand each one. The 14 stops and dollar amounts below are typed examples, not published norms, so replace them with your own",
+    "Whether each stop gets cash or an app payment, plus the total you are willing to spend. Both live in cells at the top of the sheet and drive every total that follows"
+  ],
+  "sections": [
+    {
+      "title": "Fourteen Stops, $430 Planned, and a $400 Ceiling",
+      "content": "A December tipping list is short enough to hold in your head and long enough to get wrong. Fourteen stops at 5 to 80 apiece total 430.00, and the budget sitting above them reads 400.00. The gap is 30.00 before anyone has bought a card.\n\nInputs live in B1 and B2 and nowhere else. B1 is the 400.00 cap and B2 is the 20 that an ATM hands out. Row 4 is the header row, and rows 5 through 18 hold one stop each across six columns. Everything computed sits outside that block in H4:L11 and H14:I34, so sorting the list cannot swallow a summary cell.\n\nThe verdict is one cell, not a feeling. It compares the total of column C with B1 and writes a sentence, which is faster to read at a kitchen counter than a negative number.",
+      "steps": [
+        {
+          "name": "B1 and B2, the two inputs",
+          "text": "400 and 20. Format B1 as Currency. Leave B2 as a plain whole number, because it multiplies a bill count in section two; a currency format on it changes nothing in the arithmetic and makes the cell harder to recognize as a bill size."
+        },
+        {
+          "name": "A4:F4, six headers",
+          "text": "Recipient, Category, Planned, Priority, Method, Status. Priority reads Must or Nice, Method reads Cash or App, and Status stays blank until an envelope is actually handed over or an app payment is sent."
+        },
+        {
+          "name": "A5:F18, the 14 rows",
+          "text": "One stop per line, from USPS mail carrier to grocery pickup loader, each with a category, an amount, a priority, a method and a status. Row 17, the barber, is deliberately left with no status; section four shows what that one empty cell does to the counts."
+        },
+        {
+          "name": "I14, the total planned",
+          "text": "430.00. Fourteen numbers from column C. The range stops at row 18; add a fifteenth stop at row 19 and every formula reading C5:C18 must widen too, or the row drops out of every total without an error.",
+          "formula": "=SUM(C5:C18)"
+        },
+        {
+          "name": "I32, the readable verdict",
+          "text": "\"Over by $30.00\". TEXT prints the difference with a currency format inside the sentence, so the cell reads like a note on the fridge rather than a signed number you have to decode.",
+          "formula": "=IF(SUM(C5:C18)>B1,\"Over by \"&TEXT(SUM(C5:C18)-B1,\"$#,##0.00\"),\"On budget\")"
+        }
+      ],
+      "example": {
+        "formula": "=IF(SUM(C5:C18)>B1,\"Over by \"&TEXT(SUM(C5:C18)-B1,\"$#,##0.00\"),\"On budget\")",
+        "result": "Over by $30.00",
+        "explanation": "430.00 minus 400.00 is 30.00, so the test is TRUE and the first branch runs. Change B1 to 430 and the cell reads On budget, because the comparison is strictly greater than. Change one planned amount in column C and the total and the sentence both move in the same second. The formula sums C5:C18 directly instead of pointing at I14, which keeps the verdict readable if the summary block beside it gets rearranged."
+      },
+      "tips": [
+        "Format column C as Currency before typing amounts. A cell showing 25 beside a cell showing 25.00 makes one clean list look like two kinds of data for no reason.",
+        "Leave row 19 empty. A note typed under the last stop falls inside the range the day you widen the formulas to row 20, and SUM ignores text while COUNTBLANK does not, which is one more mismatch to chase in a sheet that should stay boring."
+      ]
+    },
+    {
+      "title": "Cash vs App: $265 Becomes a $280 ATM Withdrawal",
+      "content": "Half the value of this sheet arrives before any envelope is filled. Column E splits the 430.00 into 265.00 that has to be physical cash and 165.00 that can go through a payment app, and those are two different errands.\n\nThe cash column is the awkward one, because an ATM dispenses whole bills. Divide 265.00 by the 20 in B2, round up to the next whole bill, and multiply back: 14 bills, 280.00 withdrawn, 15.00 back in your wallet before the first envelope is stuffed. The sheet reports both numbers, because 265.00 is the plan and 280.00 is what actually leaves the machine.\n\nSet B2 to 50 instead of 20 and the pair reads 300.00 withdrawn and 35.00 back. The bill size is a property of the machine, not a budgeting decision, which is why it sits in one cell beside the budget rather than inside the formula.",
+      "steps": [
+        {
+          "name": "I14, cash envelopes",
+          "text": "265.00. SUMIF reads column E for the word Cash and adds the matching amounts from column C. Ten of the 14 rows qualify.",
+          "formula": "=SUMIF(E5:E18,\"Cash\",C5:C18)"
+        },
+        {
+          "name": "I15, app envelopes",
+          "text": "165.00. The same formula with App as the criterion. Four rows qualify: house cleaner 80.00, lawn care crew 30.00, dog walker 40.00 and daycare aide 15.00. Together with 265.00 this rebuilds the 430.00 total without pointing at I14.",
+          "formula": "=SUMIF(E5:E18,\"App\",C5:C18)"
+        },
+        {
+          "name": "I16, bills to withdraw",
+          "text": "280.00. 265 divided by 20 is 13.25 and ROUNDUP takes it to 14, then the formula turns bills back into dollars. With 13 bills you would carry 260.00 and come up 5.00 short at the counter.",
+          "formula": "=ROUNDUP(I14/B2,0)*B2"
+        },
+        {
+          "name": "I17, change back",
+          "text": "15.00. What the machine hands back above the cash the envelopes need. Once the envelopes are sealed, this is the only money in the drawer that belongs to no recipient.",
+          "formula": "=I16-I14"
+        }
+      ],
+      "example": {
+        "formula": "=ROUNDUP(I14/B2,0)*B2",
+        "result": "280.00",
+        "explanation": "265 divided by 20 is 13.25. ROUNDUP with zero decimal places pushes any fraction up to the next whole bill, so 14 bills leave the machine and 14 times 20 is 280. A plain ROUND would send 13.25 down to 13 and give 260.00, which is 5.00 short while 20.00 still sits in the machine. Set B2 to 50 and the cell reads 300.00 because 5.3 bills rounds up to 6; set it to 100 and it reads 300.00 as well, since 2.65 rounds to 3."
+      },
+      "tips": [
+        "If you already have cash at home, subtract it in its own cell and feed the difference into I16 instead of typing a smaller number into the cash column and losing track of which envelope it was meant for.",
+        "The 15.00 in I17 is not extra budget. It is the gap between what an ATM can hand out and what the envelopes need, and section four reconciles it against the wallet after six handouts."
+      ]
+    },
+    {
+      "title": "Two Category Caps Go Over by $5 Each",
+      "content": "Fourteen lines are easy to scan and hard to compare, especially where categories repeat. Delivery is 25 to the mail carrier, 20 to the UPS driver and 20 to the newspaper carrier: 65.00 against a self-set cap of 60.00. Personal care is the hair stylist and the barber, 55.00 against a 50.00 cap. Two categories sit 5.00 over their lines while the other five are at or under theirs, and no single row looks large enough to be the culprit.\n\nThe cap table lives in H4:L11. Column H lists the seven categories, column I holds the caps you chose, column J pulls the planned amount by category, column K subtracts J from I, and column L turns the sign into a word. A negative number in K is an overrun. Counting the word Over gives 2.\n\nThe caps add up to 445.00, which is 45.00 more than the 400.00 budget in B1. Passing every cap still leaves the sheet 30.00 over its total, so B1 stays the ceiling and the cap column is a set of tripwires, not a second budget.",
+      "steps": [
+        {
+          "name": "H4:L4, five headers",
+          "text": "Category, Cap, Planned, Left, Status. Left means cap minus planned, so a negative number is an overrun rather than money remaining."
+        },
+        {
+          "name": "H5:H11 and I5:I11, the categories and caps",
+          "text": "Delivery 60, Home 150, Personal care 50, Pet 70, Building 45, Kids 45, Errands 25. These are sample tripwires, not market rates; replace them with limits that fit your own list."
+        },
+        {
+          "name": "J5, planned for the category on this row",
+          "text": "65.00 for Delivery. The first range is the category column, the middle argument is the label in H5, and the sum range is column C. Lock $B$5:$B$18 and $C$5:$C$18 so the formula fills down to row 11 without sliding.",
+          "formula": "=SUMIF($B$5:$B$18,$H5,$C$5:$C$18)"
+        },
+        {
+          "name": "K5, cap minus planned",
+          "text": "-5.00 for Delivery. Positive or zero means the category fits under its cap. Filled down, Home reads 10.00, Personal care -5.00, Pet 5.00, Building 5.00, Kids 0.00 and Errands 5.00.",
+          "formula": "=I5-J5"
+        },
+        {
+          "name": "L5, the status word",
+          "text": "\"Over\" on Delivery and Personal care, \"OK\" on the other five. The strict less-than matters: Kids sits at 45.00 planned against a 45.00 cap and reads OK, because on the line is not over it.",
+          "formula": "=IF(K5<0,\"Over\",\"OK\")"
+        },
+        {
+          "name": "I33, number of categories over",
+          "text": "2. COUNTIF counts the word Over in the verdict column, which is quicker than scanning seven signed numbers.",
+          "formula": "=COUNTIF(L5:L11,\"Over\")"
+        }
+      ],
+      "example": {
+        "formula": "=SUMIF($B$5:$B$18,$H5,$C$5:$C$18)",
+        "result": "65.00",
+        "explanation": "Delivery appears in rows 5, 6 and 14 at 25, 20 and 20. SUMIF adds them to 65.00 and uses the category column only for matching. Retype H5 as DELIVERY in capitals or B5 as delivery in lower case and the cell still returns 65.00, because SUMIF ignores case. Add a trailing space to one of those category cells, though, and that row drops out with no error: losing a 20.00 row makes the subtotal read 45.00, losing the 25.00 row makes it 40.00, and the seven category subtotals no longer add up to the 430.00 in I14."
+      },
+      "tips": [
+        "A cap does not prevent a charge, it makes the row raise its hand. Delivery at 65.00 against a 60.00 cap is a prompt to ask which of the three stops is not worth a December envelope.",
+        "When you add an eighth category, add a row in H:L as well. A category used in column B with no row in the cap table is invisible here while still counting inside the 430.00 total."
+      ]
+    },
+    {
+      "title": "Six Sent Envelopes and $155 Still in Your Wallet",
+      "content": "Column F turns a plan into a record. Six stops are marked Sent, seven are marked Pending, and row 17, the barber, has no mark at all. That single blank explains why two counts differ: COUNTIF on Sent returns 6, COUNTIF on Pending returns 7, and 6 plus 7 is 13, not 14. COUNTBLANK finds the unmarked status directly and returns 1.\n\nSent cash is the next number. Four of the six Sent rows use cash: 25 to the mail carrier, 30 to the trash and recycling crew, 30 to the hair stylist and 40 to the superintendent, 125.00 total. The app rows sent so far are 80 to the house cleaner and 40 to the dog walker, 120.00. Subtract the 125.00 from the 280.00 withdrawn and 155.00 is still in your wallet; subtract it from the 265.00 cash plan and 140.00 is still sitting inside unsealed envelopes. The two figures differ by exactly the 15.00 change from section two, which is the reconciliation to check.",
+      "steps": [
+        {
+          "name": "I18, envelopes sent",
+          "text": "6. Four of these rows use cash and two use an app. A row marked Sent is a row you can no longer change without another conversation.",
+          "formula": "=COUNTIF(F5:F18,\"Sent\")"
+        },
+        {
+          "name": "I19, envelopes still pending",
+          "text": "7. These rows hold 160.00 between them. Pending is a plan for the rest of December, not a status anyone updates for you.",
+          "formula": "=COUNTIF(F5:F18,\"Pending\")"
+        },
+        {
+          "name": "I20, status cells left blank",
+          "text": "1, at row 17. COUNTBLANK counts empty cells, so a status that was simply forgotten appears here while staying out of both counts above.",
+          "formula": "=COUNTBLANK(F5:F18)"
+        },
+        {
+          "name": "I21, cash already inside envelopes",
+          "text": "125.00. Only rows that satisfy both conditions contribute: method Cash and status Sent. The app rows sent so far total 120.00 and stay out of this cell.",
+          "formula": "=SUMIFS(C5:C18,E5:E18,\"Cash\",F5:F18,\"Sent\")"
+        },
+        {
+          "name": "I22, cash left in the wallet",
+          "text": "155.00. 280.00 withdrawn minus 125.00 handed out. This counts actual bills still in your pocket, including the change.",
+          "formula": "=I16-I21"
+        },
+        {
+          "name": "I23, cash still inside envelopes",
+          "text": "140.00. Planned cash minus sent cash. The 15.00 difference between I22 and I23 is the change from the ATM, which is how you know nothing was counted twice.",
+          "formula": "=I14-I21"
+        },
+        {
+          "name": "I34, the second blank check",
+          "text": "1. Fourteen names minus 6 Sent minus 7 Pending. If a status reads sent in lowercase or with a trailing space, COUNTBLANK returns 0 while this subtraction still returns 1, so the pair catches both a blank status and a misspelled one.",
+          "formula": "=COUNTA(A5:A18)-I18-I19"
+        }
+      ],
+      "example": {
+        "formula": "=SUMIFS(C5:C18,E5:E18,\"Cash\",F5:F18,\"Sent\")",
+        "result": "125.00",
+        "explanation": "Four rows pass both tests: the USPS carrier 25.00, the trash and recycling crew 30.00, the hair stylist 30.00 and the building superintendent 40.00. The barber's 25.00 is cash but has no status, so it stays out. Change the barber row to Sent and the cell reads 150.00, the wallet falls to 130.00, and cash still inside envelopes falls to 115.00. Every SUMIFS range must be the same height; one range ending at row 17 while the others end at 18 returns #VALUE! in Excel and an array-size error in Google Sheets."
+      },
+      "tips": [
+        "Add a data validation list to Status with two entries, Sent and Pending. It does not stop a forgotten row, but it keeps a third spelling out of the column.",
+        "Count stops from names when you want the headcount, not from status marks: COUNTA(A5:A18) returns 14 no matter how many rows someone has ticked off."
+      ]
+    },
+    {
+      "title": "Closing the $30 Gap: Hold One Tip or Trim Them All",
+      "content": "The sheet says 430.00 planned against 400.00, and there are three ways to close a 30.00 gap. Drop something, shrink everything, or move the budget. The sheet carries all three as cells so the trade-off sits on screen instead of in your head.\n\nThe first option is to hold the largest Nice envelope. Must items total 300.00 and Nice items 130.00. MAXIFS on the Nice rows returns 30.00, the lawn care crew, and taking that one out lands the total on 400.00 exactly. It is also an app payment, so cash needed stays 265.00 and the 280.00 withdrawal does not change.\n\nThe second option trims every Nice envelope by the same percentage. 30.00 of overrun divided by 130.00 of optional money is 0.230769, which ROUNDUP raises to 0.24, or 24 percent. A 24 percent cut across the six Nice lines removes 31.20 and leaves 398.80, 1.20 under the cap.\n\nThe third option is the honest one if the list is already right: raise B1 to 430.00. The verdict flips to On budget and the gap disappears, along with the cushion for the stop you forgot in November.",
+      "steps": [
+        {
+          "name": "I24 and I25, the count check",
+          "text": "I24 returns 14 from COUNT(C5:C18), which tallies numeric cells only. COUNTA(C5:C18) in I25 also returns 14, because it tallies every non-empty cell. Equal answers mean every planned amount is a real number.",
+          "formula": "=COUNT(C5:C18)"
+        },
+        {
+          "name": "I26, largest Nice envelope",
+          "text": "30.00. MAXIFS returns the largest number in the Planned column among rows whose Priority reads Nice. Excel 2019, Microsoft 365 and Google Sheets have it; Excel 2016 returns #NAME?.",
+          "formula": "=MAXIFS(C5:C18,D5:D18,\"Nice\")"
+        },
+        {
+          "name": "I27, total after holding it",
+          "text": "400.00. The 430.00 total minus that one 30.00 envelope. Cash stays at 265.00, app payments fall from 165.00 to 135.00.",
+          "formula": "=SUM(C5:C18)-I26"
+        },
+        {
+          "name": "I28, whether that fits",
+          "text": "\"Fits\". The comparison is less than or equal, so a total of exactly 400.00 passes.",
+          "formula": "=IF(I27<=B1,\"Fits\",\"Still over\")"
+        },
+        {
+          "name": "I29, uniform trim rate",
+          "text": "0.24. The overrun divided by the Nice total is 0.230769, and ROUNDUP to two decimal places lands on 0.24. Format the cell as Percentage and it reads 24.00%.",
+          "formula": "=ROUNDUP((SUM(C5:C18)-B1)/SUMIF(D5:D18,\"Nice\",C5:C18),2)"
+        },
+        {
+          "name": "I30, total after the 24 percent trim",
+          "text": "398.80. ROUND keeps the cut at 31.20 rather than a long decimal, so the total matches what you see. Slack in I31 is B1 minus I30 and reads 1.20.",
+          "formula": "=SUM(C5:C18)-ROUND(SUMIF(D5:D18,\"Nice\",C5:C18)*I29,2)"
+        },
+        {
+          "name": "C17 carrying a currency symbol as text",
+          "text": "\"$25\" pasted from a note instead of 25. SUM ignores the text cell, so I14 reads 405.00 and I32 says Over by $5.00. Cash drops to 240.00, I16 reads 240.00 and I17 reads 0.00. Nothing errors. COUNT returns 13 while COUNTA returns 14, which is the tell. Excel also shows a green triangle on C17; Google Sheets only left-aligns the cell."
+        }
+      ],
+      "example": {
+        "formula": "=ROUNDUP((SUM(C5:C18)-B1)/SUMIF(D5:D18,\"Nice\",C5:C18),2)",
+        "result": "0.24",
+        "explanation": "430.00 minus 400.00 is 30.00, and the six Nice rows total 130.00. 30 divided by 130 is 0.230769, and ROUNDUP to two decimal places raises it to 0.24 so the cut cannot fall short. Whether the cell displays 0.24 or 24.00% depends on the number format; the stored value is 0.24. Use ROUND instead of ROUNDUP and the cell reads 0.23, which removes 29.90 and leaves the total at 400.10, still ten cents over the budget."
+      },
+      "tips": [
+        "If you convert A4:F18 into an Excel Table named Tips, the formulas read =SUM(Tips[Planned]) and =SUMIFS(Tips[Planned],Tips[Method],\"Cash\",Tips[Status],\"Sent\"). Excel adjusts those ranges as rows are added; Google Sheets has no structured reference syntax for a table, so keep the A1 ranges C5:C18 when the file has to open in both apps.",
+        "MAXIFS returns the same value for every tied row, which is fine for a ceiling but not for choosing one person. If two Nice tips are both 30.00, holding either works, so do not let a single MAXIFS cell make the phone call for you."
+      ]
+    }
+  ],
+  "functionsUsed": [
+    {
+      "name": "SUM",
+      "slug": "sum",
+      "description": "SUM adds the numbers in a range. It totals the 14 planned amounts in C5:C18 and rebuilds the 430.00 inside the verdict sentence without pointing at a summary cell."
+    },
+    {
+      "name": "IF",
+      "slug": "if",
+      "description": "IF tests a condition and returns one of two values. It turns the plan-versus-budget comparison into a readable verdict, turns each category's cap-minus-planned sign into Over or OK, and returns Fits after the 30.00 envelope is held."
+    },
+    {
+      "name": "TEXT",
+      "slug": "text",
+      "description": "TEXT formats a number with a format code inside a string. It prints the 30.00 overrun as $30.00 inside the verdict sentence so the cell reads like a note rather than a signed number."
+    },
+    {
+      "name": "SUMIF",
+      "slug": "sumif",
+      "description": "SUMIF adds the cells in one range whose row meets one criterion. It splits the plan into 265.00 of cash and 165.00 of app payments, pulls each category's planned subtotal for the cap table, and totals the six Nice envelopes for the trim rate."
+    },
+    {
+      "name": "ROUNDUP",
+      "slug": "roundup",
+      "description": "ROUNDUP rounds a number up, always away from zero. It turns 13.25 bills into the 14 needed to withdraw 280.00 from an ATM, and it raises the 23.08 percent trim to 24 percent so the correction cannot fall short."
+    },
+    {
+      "name": "COUNTIF",
+      "slug": "countif",
+      "description": "COUNTIF counts cells that match one criterion. It counts the six Sent rows, the seven Pending rows, and the two category caps whose planned total is over the line."
+    },
+    {
+      "name": "COUNTBLANK",
+      "slug": "countblank",
+      "description": "COUNTBLANK counts empty cells in a range. It finds the one status cell left blank at row 17, which neither the Sent count nor the Pending count picks up."
+    },
+    {
+      "name": "SUMIFS",
+      "slug": "sumifs",
+      "description": "SUMIFS adds cells that meet several criteria at once. It totals only the cash rows already marked Sent, which gives the 125.00 handed out and drives both the wallet balance and the cash still inside unsealed envelopes."
+    },
+    {
+      "name": "COUNTA",
+      "slug": "counta",
+      "description": "COUNTA counts non-empty cells. It counts the 14 recipient names so subtracting the Sent and Pending counts shows any status a COUNTIF missed, blank or misspelled."
+    },
+    {
+      "name": "COUNT",
+      "slug": "count",
+      "description": "COUNT counts only numeric cells. Compared with COUNTA on the Planned column, it flags the text amount that SUM silently skips."
+    },
+    {
+      "name": "MAXIFS",
+      "slug": "maxifs",
+      "description": "MAXIFS returns the largest value that meets one or more criteria. It finds the 30.00 lawn care envelope among the Nice rows, the single tip that closes the 30.00 gap."
+    },
+    {
+      "name": "ROUND",
+      "slug": "round",
+      "description": "ROUND rounds a value to a set number of decimal places. It keeps the 24 percent cut at 31.20 before subtracting it from 430.00, so the trimmed total lands on 398.80 rather than a long decimal."
+    }
+  ],
+  "summary": "Fourteen stops add to 430.00 against a 400.00 budget, and cash makes the 30.00 gap concrete: 265.00 of the plan needs 280.00 from an ATM in 20s, with 15.00 back. Six envelopes marked Sent account for 125.00 of cash and 120.00 of app payments, leaving 155.00 in your wallet, 140.00 of it still inside unsealed envelopes. Delivery and Personal care each sit 5.00 over their caps, while the caps themselves add to 445.00 and prove nothing about the 400.00 ceiling. Pull the 30.00 lawn care envelope first: it is optional, it is paid by app so the ATM run does not move, and it lands the total on exactly 400.00. The trade-off is visible at the door: one crew gets no envelope this year, or six optional recipients take a 24 percent trim down to 398.80, or B1 becomes 430.00 and the list is simply the budget.",
+  "nextSteps": [
+    "Replace B1 with the amount you can actually take out of December's spending, and type your own stops into A5:F18, widening every C5:C18 and F5:F18 range together the day the list grows past row 18",
+    "Mark a row Sent the moment an envelope changes hands or an app payment clears, then read I22 and I23: the 15.00 gap between wallet cash and unsealed envelopes should always equal the ATM change in I17",
+    "Take the 430.00 total from I14 into the holiday gift budget tracker, so tip envelopes come out of the same December number as the presents instead of looking like a separate pile of cash"
+  ],
+  "relatedTutorials": [
+    "holiday-gift-budget-tracker",
+    "holiday-gift-card-balance-tracker",
+    "christmas-group-gift-split-ledger"
+  ]
+}
